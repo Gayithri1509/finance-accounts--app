@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSU Faculty Finance Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0033A0;
+            --primary-light: #1a4dca;
+            --primary-dark: #00257a;
+            --secondary: #FFD633;
+            --secondary-light: #ffe066;
+            --secondary-dark: #e6c200;
+            --accent: #06b6d4;
+            --accent-light: #22d3ee;
+            --accent-dark: #0891b2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --text-light: #ffffff;
+            --text-dark: #1f2937;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(255, 255, 255, 0.3);
+            --sidebar-bg: rgba(0, 51, 160, 0.95);
+            --header-bg: linear-gradient(135deg, #0033A0 0%, #1a4dca 100%);
+            --body-bg: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 100%);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-3d: 0 20px 40px rgba(0, 0, 0, 0.15), 0 15px 15px rgba(0, 0, 0, 0.1);
+            --shadow-float: 0 30px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--body-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 30px;
+            background: var(--header-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-3d);
+            color: white;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://res.cloudinary.com/dgfh929jv/image/upload/v1757714838/ayya_logo_ad9i2j.jpg') no-repeat center right;
+            background-size: contain;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotate 20s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            overflow: hidden;
+            border: 3px solid white;
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .user-details h3 {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .user-details p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--secondary);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Logo Navigation */
+        .logo-navigation {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .logo-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow-3d);
+            transition: all 0.3s ease;
+            border: 1px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            width: 280px;
+            text-align: center;
+        }
+
+        .logo-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-float);
+        }
+
+        .logo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .logo-card.active {
+            border: 3px solid var(--secondary);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .logo-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .logo-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+
+        .logo-desc {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--primary-dark);
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        /* Tables */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-3d);
+            margin-bottom: 30px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: rgba(0, 51, 160, 0.05);
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        tr:hover {
+            background: rgba(0, 51, 160, 0.03);
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-under-review {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 51, 160, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e59409;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.85rem;
+        }
+
+        /* Payment Summary */
+        .payment-summary {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-3d);
+            transition: all 0.3s ease;
+            border: 1px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            min-width: 250px;
+            text-align: center;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .summary-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .summary-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .summary-desc {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        /* Loan Approval Section */
+        .loan-approval-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .loan-details {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .signature-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .signature-pad {
+            border: 2px dashed #d1d5db;
+            border-radius: 10px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .signature-pad:hover {
+            border-color: var(--primary);
+            background: rgba(0, 51, 160, 0.05);
+        }
+
+        /* Success Message */
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+
+        /* Notification Panel */
+        .notification-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 380px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow-float);
+            z-index: 1001;
+            display: none;
+            animation: slideInRight 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification-panel.active {
+            display: block;
+        }
+
+        .notification-header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-body {
+            padding: 15px 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .notification-item:hover {
+            background: #f9fafb;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item.unread {
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification-message {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .notification-date {
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        .notification-icon {
+            position: relative;
+            font-size: 1.3rem;
+            color: white;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .notification-icon:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 51, 160, 0.2);
+        }
+
+        .filter-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            background: var(--primary-light);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1002;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-float);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-section, .print-section * {
+                visibility: visible;
+            }
+            .print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .loan-approval-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-info {
+                flex-direction: column;
+            }
+            
+            .logo-navigation {
+                gap: 20px;
+            }
+            
+            .logo-card {
+                width: 100%;
+                max-width: 280px;
+            }
+            
+            .payment-summary {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboard">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-container">
+                <div class="logo-circle">
+                    <img src="https://res.cloudinary.com/dgfh929jv/image/upload/v1757714838/ayya_logo_ad9i2j.jpg" alt="DSU Logo">
+                </div>
+                <h1>DSU Faculty Finance Portal</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">JS</div>
+                <div class="user-details">
+                    <h3 id="userName">Dr. John Smith</h3>
+                    <p id="userDepartment">Professor - Computer Science</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="notification-icon" id="notificationIcon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <a href="index.html" class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+
+        <!-- Logo Navigation -->
+        <div class="logo-navigation">
+            <div class="logo-card active" data-section="student-details">
+                <div class="logo-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="logo-title">Student Details</div>
+                <div class="logo-desc">Fee payment statistics and student information</div>
+            </div>
+            
+            <div class="logo-card" data-section="self-details">
+                <div class="logo-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="logo-title">Self Details</div>
+                <div class="logo-desc">Salary, accounts, and finance information</div>
+            </div>
+            
+            <div class="logo-card" data-section="loan-approval">
+                <div class="logo-icon">
+                    <i class="fas fa-file-signature"></i>
+                </div>
+                <div class="logo-title">Loan Approval</div>
+                <div class="logo-desc">Review and approve student education loans</div>
+            </div>
+        </div>
+
+        <!-- Student Details Content -->
+        <div class="content-section active" id="student-details">
+            <h2 class="section-title">Student Payment Statistics - <span id="departmentName">Computer Science</span></h2>
+            
+            <!-- Payment Summary -->
+            <div class="payment-summary">
+                <div class="summary-card">
+                    <div class="summary-title">Total Students</div>
+                    <div class="summary-value" id="totalStudents">320</div>
+                    <div class="summary-desc">Registered in current semester</div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-title">Fee Paid</div>
+                    <div class="summary-value" id="paidStudents">280</div>
+                    <div class="summary-desc">Students with complete payment</div>
+                    <div class="progress-bar">
+                        <div class="progress" id="paidProgress" style="width: 87.5%"></div>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-title">Pending Payment</div>
+                    <div class="summary-value" id="pendingStudents">40</div>
+                    <div class="summary-desc">Students with pending fees</div>
+                    <div class="progress-bar">
+                        <div class="progress" id="pendingProgress" style="width: 12.5%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <input type="text" class="filter-input" id="studentIdFilter" placeholder="Filter by Student ID">
+                <input type="text" class="filter-input" id="studentNameFilter" placeholder="Filter by Student Name">
+                <select class="filter-input" id="semesterFilter">
+                    <option value="">All Semesters</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                </select>
+                <select class="filter-input" id="paymentStatusFilter">
+                    <option value="">All Payments</option>
+                    <option value="paid">Paid</option>
+                    <option value="pending">Pending</option>
+                </select>
+                <button class="filter-btn" id="applyFilter">Apply Filter</button>
+                <button class="filter-btn" id="resetFilter">Reset</button>
+            </div>
+            
+            <!-- Student Payment Details -->
+            <div class="table-container">
+                <div class="table-title"><i class="fas fa-users"></i> Student Payment Details - <span id="tableDepartment">Computer Science</span></div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Semester</th>
+                            <th>Fee Amount</th>
+                            <th>Paid Amount</th>
+                            <th>Penalty</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <!-- Student data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Self Details Content -->
+        <div class="content-section" id="self-details">
+            <h2 class="section-title">Salary & Finance Details</h2>
+            
+            <!-- Salary Summary -->
+            <div class="payment-summary">
+                <div class="summary-card">
+                    <div class="summary-title">Monthly Salary</div>
+                    <div class="summary-value">₹85,000</div>
+                    <div class="summary-desc">Basic + Allowances</div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-title">Annual Income</div>
+                    <div class="summary-value">₹10,20,000</div>
+                    <div class="summary-desc">Current financial year</div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-title">Tax Deduction</div>
+                    <div class="summary-value">₹15,200</div>
+                    <div class="summary-desc">Current financial year</div>
+                </div>
+            </div>
+            
+            <!-- Salary Details Section -->
+            <div class="table-container">
+                <div class="table-title"><i class="fas fa-money-bill-wave"></i> Salary Credit History (2024-2025)</div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Credit Date</th>
+                            <th>Credit Time</th>
+                            <th>Basic Salary</th>
+                            <th>Allowances</th>
+                            <th>Deductions</th>
+                            <th>Net Salary</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salaryTableBody">
+                        <!-- Salary data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Accounts & Finance Information -->
+            <div class="table-container">
+                <div class="table-title"><i class="fas fa-chart-pie"></i> Accounts & Finance Details (2024-2025)</div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">Salary Components</h3>
+                        <ul style="list-style-type: none;">
+                            <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+                                <span style="font-weight: 500;">Basic Salary:</span> ₹50,000
+                            </li>
+                            <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+                                <span style="font-weight: 500;">HRA:</span> ₹20,000
+                            </li>
+                            <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+                                <span style="font-weight: 500;">Travel Allowance:</span> ₹8,000
+                            </li>
+                            <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+                                <span style="font-weight: 500;">Medical Allowance:</span> ₹7,000
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">Deductions</h3>
+                        <ul style="list-style-type: none;">
+                            <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+                                <span style="font-weight: 500;">Provident Fund:</span> ₹6,000
+                            </li>
+                            <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+                                <span style="font-weight: 500;">Professional Tax:</span> ₹2,500
+                            </li>
+                            <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+                                <span style="font-weight: 500;">Income Tax:</span> ₹4,000
+                            </li>
+                            <li style="padding: 8px 0;">
+                                <span style="font-weight: 500;">Total Deductions:</span> ₹12,500
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Approval Content -->
+        <div class="content-section" id="loan-approval">
+            <h2 class="section-title">Student Education Loan Approval</h2>
+            
+            <div class="loan-approval-container">
+                <div class="loan-details">
+                    <div class="table-title"><i class="fas fa-file-invoice-dollar"></i> Loan Application Details</div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Student Information</h3>
+                        <p><strong>Name:</strong> Rajesh Kumar</p>
+                        <p><strong>Student ID:</strong> DSU2024CS015</p>
+                        <p><strong>Department:</strong> Computer Science</p>
+                        <p><strong>Semester:</strong> 3rd Year</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Loan Details</h3>
+                        <p><strong>Loan Amount:</strong> ₹2,50,000</p>
+                        <p><strong>Bank:</strong> State Bank of India</p>
+                        <p><strong>Purpose:</strong> Tuition Fee & Hostel</p>
+                        <p><strong>Duration:</strong> 4 Semesters</p>
+                    </div>
+                    
+                    <div>
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Application Status</h3>
+                        <p><span class="status status-under-review">Under Review</span></p>
+                        <p><strong>Applied Date:</strong> 15 Nov 2024</p>
+                    </div>
+                </div>
+                
+                <div class="signature-section">
+                    <div>
+                        <div class="table-title"><i class="fas fa-signature"></i> Digital Signature</div>
+                        <p style="color: #6b7280; margin-bottom: 15px;">Add your digital signature to approve this loan application</p>
+                        
+                        <div class="signature-pad" id="signaturePad">
+                            <p style="color: #9ca3af;">Click to add your signature</p>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <button class="btn btn-sm" id="clearSignature" style="background: #e5e7eb; color: #4b5563;">
+                                <i class="fas fa-eraser"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" id="approveLoan">
+                                <i class="fas fa-check-circle"></i> Approve & Forward to HOD
+                            </button>
+                            <button class="btn btn-danger" id="rejectLoan">
+                                <i class="fas fa-times-circle"></i> Reject Application
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pending Loan Applications -->
+            <div class="table-container">
+                <div class="table-title"><i class="fas fa-tasks"></i> Pending Loan Applications - <span id="loanDepartment">Computer Science</span></div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Student ID</th>
+                            <th>Semester</th>
+                            <th>Loan Amount</th>
+                            <th>Applied Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="loanApplicationsTableBody">
+                        <!-- Loan applications will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div class="success-message" id="successMessage">
+            <!-- Success message will be populated by JavaScript -->
+        </div>
+
+        <!-- Notification Panel -->
+        <div class="notification-panel" id="notificationPanel">
+            <div class="notification-header">
+                <h3>Notifications</h3>
+                <button class="close-btn" id="closeNotificationPanel">&times;</button>
+            </div>
+            <div class="notification-body" id="notificationBody">
+                <!-- Notifications will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Salary Slip Modal -->
+    <div class="modal" id="salarySlipModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Salary Slip</h3>
+                <button class="close-modal" id="closeSalarySlipModal">&times;</button>
+            </div>
+            <div class="modal-body print-section" id="salarySlipContent">
+                <!-- Salary slip content will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer no-print">
+                <button class="btn btn-primary" id="printSalarySlip"><i class="fas fa-print"></i> Print</button>
+                <button class="btn btn-success" id="downloadSalarySlip"><i class="fas fa-download"></i> Download</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Application Modal -->
+    <div class="modal" id="loanApplicationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Loan Application Details</h3>
+                <button class="close-modal" id="closeLoanApplicationModal">&times;</button>
+            </div>
+            <div class="modal-body print-section" id="loanApplicationContent">
+                <!-- Loan application content will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer no-print">
+                <button class="btn btn-primary" id="printLoanApplication"><i class="fas fa-print"></i> Print</button>
+                <button class="btn btn-success" id="downloadLoanApplication"><i class="fas fa-download"></i> Download</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejection Reason Modal -->
+    <div class="modal" id="rejectionReasonModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Rejection Reason</h3>
+                <button class="close-modal" id="closeRejectionReasonModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Please provide a reason for rejecting this loan application:</p>
+                <textarea id="rejectionReason" rows="4" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 10px;"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="confirmRejection">Confirm Rejection</button>
+                <button class="btn btn-secondary" id="cancelRejection">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for different departments
+        const departmentData = {
+            'computer-science': {
+                name: 'Computer Science',
+                totalStudents: 320,
+                paidStudents: 280,
+                pendingStudents: 40,
+                students: [
+                    { id: 'DSU2024CS001', name: 'Amit Kumar', semester: '3rd Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024CS002', name: 'Priya Sharma', semester: '2nd Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024CS003', name: 'Rajesh Patel', semester: '4th Year', fee: '₹60,000', paid: '₹40,000', penalty: '₹500', balance: '₹20,500', status: 'pending', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024CS004', name: 'Sneha Reddy', semester: '1st Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024CS005', name: 'Vikram Singh', semester: '3rd Year', fee: '₹60,000', paid: '₹30,000', penalty: '₹1,000', balance: '₹31,000', status: 'pending', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024CS006', name: 'Anjali Verma', semester: '2nd Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024CS007', name: 'Rahul Gupta', semester: '4th Year', fee: '₹60,000', paid: '₹45,000', penalty: '₹750', balance: '₹15,750', status: 'pending', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024CS008', name: 'Neha Joshi', semester: '1st Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' }
+                ]
+            },
+            'electronics': {
+                name: 'Electronics',
+                totalStudents: 280,
+                paidStudents: 230,
+                pendingStudents: 50,
+                students: [
+                    { id: 'DSU2024EC001', name: 'Rahul Verma', semester: '3rd Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024EC002', name: 'Neha Gupta', semester: '2nd Year', fee: '₹60,000', paid: '₹40,000', penalty: '₹500', balance: '₹20,500', status: 'pending', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024EC003', name: 'Sanjay Kumar', semester: '4th Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' }
+                ]
+            },
+            'mechanical': {
+                name: 'Mechanical',
+                totalStudents: 260,
+                paidStudents: 200,
+                pendingStudents: 60,
+                students: [
+                    { id: 'DSU2024ME001', name: 'Arun Sharma', semester: '3rd Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024ME002', name: 'Pooja Singh', semester: '2nd Year', fee: '₹60,000', paid: '₹35,000', penalty: '₹750', balance: '₹25,750', status: 'pending', dueDate: '15 Dec 2024' }
+                ]
+            },
+            'civil': {
+                name: 'Civil',
+                totalStudents: 220,
+                paidStudents: 170,
+                pendingStudents: 50,
+                students: [
+                    { id: 'DSU2024CV001', name: 'Rohit Yadav', semester: '3rd Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024CV002', name: 'Anita Desai', semester: '2nd Year', fee: '₹60,000', paid: '₹45,000', penalty: '₹500', balance: '₹15,500', status: 'pending', dueDate: '15 Dec 2024' }
+                ]
+            },
+            'management': {
+                name: 'Management',
+                totalStudents: 170,
+                paidStudents: 100,
+                pendingStudents: 70,
+                students: [
+                    { id: 'DSU2024MB001', name: 'Kiran Nair', semester: '3rd Year', fee: '₹60,000', paid: '₹60,000', penalty: '₹0', balance: '₹0', status: 'paid', dueDate: '15 Dec 2024' },
+                    { id: 'DSU2024MB002', name: 'Divya Menon', semester: '2nd Year', fee: '₹60,000', paid: '₹30,000', penalty: '₹1,000', balance: '₹31,000', status: 'pending', dueDate: '15 Dec 2024' }
+                ]
+            }
+        };
+
+        // Salary data
+        const salaryData = [
+            { month: 'November 2024', creditDate: '30 Nov 2024', creditTime: '10:15 AM', basic: '₹50,000', allowances: '₹35,000', deductions: '₹12,500', net: '₹72,500' },
+            { month: 'October 2024', creditDate: '31 Oct 2024', creditTime: '09:45 AM', basic: '₹50,000', allowances: '₹35,000', deductions: '₹12,500', net: '₹72,500' },
+            { month: 'September 2024', creditDate: '30 Sep 2024', creditTime: '11:20 AM', basic: '₹50,000', allowances: '₹35,000', deductions: '₹12,500', net: '₹72,500' },
+            { month: 'August 2024', creditDate: '31 Aug 2024', creditTime: '10:05 AM', basic: '₹50,000', allowances: '₹35,000', deductions: '₹12,500', net: '₹72,500' },
+            { month: 'July 2024', creditDate: '31 Jul 2024', creditTime: '09:30 AM', basic: '₹50,000', allowances: '₹35,000', deductions: '₹12,500', net: '₹72,500' }
+        ];
+
+        // Loan applications data
+        const loanApplications = [
+            { name: 'Rajesh Kumar', id: 'DSU2024CS015', semester: '3rd Year', amount: '₹2,50,000', appliedDate: '15 Nov 2024', status: 'Under Review' },
+            { name: 'Priya Sharma', id: 'DSU2024CS022', semester: '2nd Year', amount: '₹1,80,000', appliedDate: '10 Nov 2024', status: 'Under Review' },
+            { name: 'Anil Gupta', id: 'DSU2024CS018', semester: '4th Year', amount: '₹2,20,000', appliedDate: '05 Nov 2024', status: 'Under Review' }
+        ];
+
+        // Notifications data
+        const notifications = [
+            { title: "Salary Credited", message: "Your salary for November 2024 has been credited to your account", date: "2024-11-30", read: false },
+            { title: "Fee Payment Reminder", message: "15 students from your department have pending fees for December 2024", date: "2024-11-25", read: false },
+            { title: "Loan Application", message: "New education loan application from Rajesh Kumar needs your review", date: "2024-11-20", read: true },
+            { title: "Salary Credited", message: "Your salary for October 2024 has been credited to your account", date: "2024-10-31", read: true }
+        ];
+
+        // DOM elements
+        const dashboard = document.getElementById('dashboard');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const logoCards = document.querySelectorAll('.logo-card');
+        const contentSections = document.querySelectorAll('.content-section');
+        const successMessage = document.getElementById('successMessage');
+        const signaturePad = document.getElementById('signaturePad');
+        const clearSignature = document.getElementById('clearSignature');
+        const approveLoan = document.getElementById('approveLoan');
+        const rejectLoan = document.getElementById('rejectLoan');
+        const notificationIcon = document.getElementById('notificationIcon');
+        const notificationPanel = document.getElementById('notificationPanel');
+        const closeNotificationPanel = document.getElementById('closeNotificationPanel');
+        const notificationBody = document.getElementById('notificationBody');
+        const userName = document.getElementById('userName');
+        const userDepartment = document.getElementById('userDepartment');
+        const departmentName = document.getElementById('departmentName');
+        const tableDepartment = document.getElementById('tableDepartment');
+        const loanDepartment = document.getElementById('loanDepartment');
+        const totalStudents = document.getElementById('totalStudents');
+        const paidStudents = document.getElementById('paidStudents');
+        const pendingStudents = document.getElementById('pendingStudents');
+        const paidProgress = document.getElementById('paidProgress');
+        const pendingProgress = document.getElementById('pendingProgress');
+        const studentTableBody = document.getElementById('studentTableBody');
+        const salaryTableBody = document.getElementById('salaryTableBody');
+        const loanApplicationsTableBody = document.getElementById('loanApplicationsTableBody');
+        
+        // Filter elements
+        const studentIdFilter = document.getElementById('studentIdFilter');
+        const studentNameFilter = document.getElementById('studentNameFilter');
+        const semesterFilter = document.getElementById('semesterFilter');
+        const paymentStatusFilter = document.getElementById('paymentStatusFilter');
+        const applyFilter = document.getElementById('applyFilter');
+        const resetFilter = document.getElementById('resetFilter');
+        
+        // Modal elements
+        const salarySlipModal = document.getElementById('salarySlipModal');
+        const closeSalarySlipModal = document.getElementById('closeSalarySlipModal');
+        const salarySlipContent = document.getElementById('salarySlipContent');
+        const printSalarySlip = document.getElementById('printSalarySlip');
+        const downloadSalarySlip = document.getElementById('downloadSalarySlip');
+        
+        const loanApplicationModal = document.getElementById('loanApplicationModal');
+        const closeLoanApplicationModal = document.getElementById('closeLoanApplicationModal');
+        const loanApplicationContent = document.getElementById('loanApplicationContent');
+        const printLoanApplication = document.getElementById('printLoanApplication');
+        const downloadLoanApplication = document.getElementById('downloadLoanApplication');
+        
+        const rejectionReasonModal = document.getElementById('rejectionReasonModal');
+        const closeRejectionReasonModal = document.getElementById('closeRejectionReasonModal');
+        const rejectionReason = document.getElementById('rejectionReason');
+        const confirmRejection = document.getElementById('confirmRejection');
+        const cancelRejection = document.getElementById('cancelRejection');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up logo navigation
+            setupLogoNavigation();
+            
+            // Set up signature functionality
+            setupSignatureFunctionality();
+            
+            // Set up loan approval buttons
+            setupLoanApprovalButtons();
+            
+            // Set up notification functionality
+            setupNotificationFunctionality();
+            
+            // Set up filter functionality
+            setupFilterFunctionality();
+            
+            // Set up modal functionality
+            setupModalFunctionality();
+            
+            // Initialize with default department
+            updateStudentData('computer-science');
+            updateSalaryData();
+            updateLoanApplications();
+            
+            // Show salary notification
+            showSalaryNotification();
+        });
+
+        // Update student data based on department
+        function updateStudentData(department) {
+            const deptData = departmentData[department];
+            if (deptData) {
+                // Update summary cards
+                totalStudents.textContent = deptData.totalStudents;
+                paidStudents.textContent = deptData.paidStudents;
+                pendingStudents.textContent = deptData.pendingStudents;
+                
+                // Update progress bars
+                const paidPercentage = (deptData.paidStudents / deptData.totalStudents) * 100;
+                const pendingPercentage = (deptData.pendingStudents / deptData.totalStudents) * 100;
+                paidProgress.style.width = `${paidPercentage}%`;
+                pendingProgress.style.width = `${pendingPercentage}%`;
+                
+                // Update student table
+                renderStudentTable(deptData.students);
+            }
+        }
+
+        // Render student table with data
+        function renderStudentTable(students) {
+            studentTableBody.innerHTML = '';
+            students.forEach(student => {
+                const statusClass = student.status === 'paid' ? 'status-paid' : 'status-pending';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.semester}</td>
+                    <td>${student.fee}</td>
+                    <td>${student.paid}</td>
+                    <td>${student.penalty}</td>
+                    <td>${student.balance}</td>
+                    <td><span class="status ${statusClass}">${student.status === 'paid' ? 'Paid' : 'Pending'}</span></td>
+                    <td>${student.dueDate}</td>
+                `;
+                studentTableBody.appendChild(row);
+            });
+        }
+
+        // Update salary data
+        function updateSalaryData() {
+            salaryTableBody.innerHTML = '';
+            salaryData.forEach(salary => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${salary.month}</td>
+                    <td>${salary.creditDate}</td>
+                    <td>${salary.creditTime}</td>
+                    <td>${salary.basic}</td>
+                    <td>${salary.allowances}</td>
+                    <td>${salary.deductions}</td>
+                    <td>${salary.net}</td>
+                    <td><button class="btn btn-primary btn-sm view-slip" data-month="${salary.month}"><i class="fas fa-download"></i> Slip</button></td>
+                `;
+                salaryTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to slip buttons
+            document.querySelectorAll('.view-slip').forEach(button => {
+                button.addEventListener('click', function() {
+                    const month = this.getAttribute('data-month');
+                    showSalarySlip(month);
+                });
+            });
+        }
+
+        // Update loan applications
+        function updateLoanApplications() {
+            loanApplicationsTableBody.innerHTML = '';
+            loanApplications.forEach(application => {
+                const statusClass = application.status === 'Under Review' ? 'status-under-review' : 
+                                  application.status === 'Approved' ? 'status-approved' : 'status-rejected';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${application.name}</td>
+                    <td>${application.id}</td>
+                    <td>${application.semester}</td>
+                    <td>${application.amount}</td>
+                    <td>${application.appliedDate}</td>
+                    <td><span class="status ${statusClass}">${application.status}</span></td>
+                    <td><button class="btn btn-info btn-sm review-loan" data-id="${application.id}"><i class="fas fa-eye"></i> Review</button></td>
+                `;
+                loanApplicationsTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to review buttons
+            document.querySelectorAll('.review-loan').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    showLoanApplication(id);
+                });
+            });
+        }
+
+        // Set up logo navigation
+        function setupLogoNavigation() {
+            logoCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Remove active class from all cards
+                    logoCards.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked card
+                    this.classList.add('active');
+                    
+                    // Show the corresponding section
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                });
+            });
+        }
+
+        // Show specific section
+        function showSection(section) {
+            // Hide all sections
+            contentSections.forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            // Show the selected section
+            document.getElementById(section).classList.add('active');
+        }
+
+        // Set up signature functionality
+        function setupSignatureFunctionality() {
+            let isSigned = false;
+            
+            signaturePad.addEventListener('click', function() {
+                if (!isSigned) {
+                    this.innerHTML = '<p style="color: var(--primary); font-weight: 600;">Dr. John Smith</p>';
+                    isSigned = true;
+                }
+            });
+            
+            clearSignature.addEventListener('click', function() {
+                signaturePad.innerHTML = '<p style="color: #9ca3af;">Click to add your signature</p>';
+                isSigned = false;
+            });
+        }
+
+        // Set up loan approval buttons
+        function setupLoanApprovalButtons() {
+            approveLoan.addEventListener('click', function() {
+                if (signaturePad.innerHTML.includes('Dr. John Smith')) {
+                    showSuccessMessage('Loan application approved and forwarded to HOD successfully!');
+                } else {
+                    alert('Please add your digital signature before approving the loan.');
+                }
+            });
+            
+            rejectLoan.addEventListener('click', function() {
+                rejectionReasonModal.style.display = 'flex';
+            });
+        }
+
+        // Set up notification functionality
+        function setupNotificationFunctionality() {
+            notificationIcon.addEventListener('click', function() {
+                notificationPanel.classList.toggle('active');
+                loadNotifications();
+            });
+            
+            closeNotificationPanel.addEventListener('click', function() {
+                notificationPanel.classList.remove('active');
+            });
+        }
+
+        // Set up filter functionality
+        function setupFilterFunctionality() {
+            applyFilter.addEventListener('click', function() {
+                applyStudentFilters();
+            });
+            
+            resetFilter.addEventListener('click', function() {
+                resetStudentFilters();
+            });
+        }
+
+        // Apply student filters
+        function applyStudentFilters() {
+            const idFilter = studentIdFilter.value.toLowerCase();
+            const nameFilter = studentNameFilter.value.toLowerCase();
+            const semesterFilterValue = semesterFilter.value;
+            const statusFilterValue = paymentStatusFilter.value;
+            
+            const deptData = departmentData['computer-science'];
+            let filteredStudents = deptData.students;
+            
+            if (idFilter) {
+                filteredStudents = filteredStudents.filter(student => 
+                    student.id.toLowerCase().includes(idFilter)
+                );
+            }
+            
+            if (nameFilter) {
+                filteredStudents = filteredStudents.filter(student => 
+                    student.name.toLowerCase().includes(nameFilter)
+                );
+            }
+            
+            if (semesterFilterValue) {
+                filteredStudents = filteredStudents.filter(student => 
+                    student.semester === semesterFilterValue
+                );
+            }
+            
+            if (statusFilterValue) {
+                filteredStudents = filteredStudents.filter(student => 
+                    student.status === statusFilterValue
+                );
+            }
+            
+            renderStudentTable(filteredStudents);
+        }
+
+        // Reset student filters
+        function resetStudentFilters() {
+            studentIdFilter.value = '';
+            studentNameFilter.value = '';
+            semesterFilter.value = '';
+            paymentStatusFilter.value = '';
+            
+            const deptData = departmentData['computer-science'];
+            renderStudentTable(deptData.students);
+        }
+
+        // Set up modal functionality
+        function setupModalFunctionality() {
+            // Salary slip modal
+            closeSalarySlipModal.addEventListener('click', function() {
+                salarySlipModal.style.display = 'none';
+            });
+            
+            printSalarySlip.addEventListener('click', function() {
+                window.print();
+            });
+            
+            downloadSalarySlip.addEventListener('click', function() {
+                showSuccessMessage('Salary slip download started!');
+                // In a real application, this would trigger a file download
+            });
+            
+            // Loan application modal
+            closeLoanApplicationModal.addEventListener('click', function() {
+                loanApplicationModal.style.display = 'none';
+            });
+            
+            printLoanApplication.addEventListener('click', function() {
+                window.print();
+            });
+            
+            downloadLoanApplication.addEventListener('click', function() {
+                showSuccessMessage('Loan application download started!');
+                // In a real application, this would trigger a file download
+            });
+            
+            // Rejection reason modal
+            closeRejectionReasonModal.addEventListener('click', function() {
+                rejectionReasonModal.style.display = 'none';
+                rejectionReason.value = '';
+            });
+            
+            cancelRejection.addEventListener('click', function() {
+                rejectionReasonModal.style.display = 'none';
+                rejectionReason.value = '';
+            });
+            
+            confirmRejection.addEventListener('click', function() {
+                if (rejectionReason.value.trim() === '') {
+                    alert('Please provide a reason for rejection.');
+                    return;
+                }
+                
+                showSuccessMessage('Loan application rejected successfully.');
+                rejectionReasonModal.style.display = 'none';
+                rejectionReason.value = '';
+            });
+        }
+
+        // Show salary slip
+        function showSalarySlip(month) {
+            const salary = salaryData.find(s => s.month === month);
+            if (salary) {
+                salarySlipContent.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h2 style="color: var(--primary); margin-bottom: 10px;">Dhanalakshmi Srinivasan University</h2>
+                        <p style="color: #6b7280;">Faculty Salary Slip</p>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        <div>
+                            <p><strong>Employee Name:</strong> Dr. John Smith</p>
+                            <p><strong>Employee ID:</strong> DSUF2024001</p>
+                            <p><strong>Department:</strong> Computer Science</p>
+                        </div>
+                        <div>
+                            <p><strong>Month:</strong> ${salary.month}</p>
+                            <p><strong>Credit Date:</strong> ${salary.creditDate}</p>
+                            <p><strong>Credit Time:</strong> ${salary.creditTime}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 10px;">Earnings</h3>
+                            <p><strong>Basic Salary:</strong> ${salary.basic}</p>
+                            <p><strong>HRA:</strong> ₹20,000</p>
+                            <p><strong>Travel Allowance:</strong> ₹8,000</p>
+                            <p><strong>Medical Allowance:</strong> ₹7,000</p>
+                            <p><strong>Total Earnings:</strong> ${salary.allowances}</p>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 10px;">Deductions</h3>
+                            <p><strong>Provident Fund:</strong> ₹6,000</p>
+                            <p><strong>Professional Tax:</strong> ₹2,500</p>
+                            <p><strong>Income Tax:</strong> ₹4,000</p>
+                            <p><strong>Total Deductions:</strong> ${salary.deductions}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 15px; background: #f0f9ff; border-radius: 10px;">
+                        <h3 style="color: var(--primary); margin-bottom: 5px;">Net Salary</h3>
+                        <p style="font-size: 1.5rem; font-weight: 700;">${salary.net}</p>
+                    </div>
+                    
+                    <div style="margin-top: 30px; text-align: center;">
+                        <p style="color: #6b7280;">This is a computer-generated document and does not require a signature.</p>
+                    </div>
+                `;
+                
+                salarySlipModal.style.display = 'flex';
+            }
+        }
+
+        // Show loan application
+        function showLoanApplication(id) {
+            const application = loanApplications.find(app => app.id === id);
+            if (application) {
+                loanApplicationContent.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h2 style="color: var(--primary); margin-bottom: 10px;">Dhanalakshmi Srinivasan University</h2>
+                        <p style="color: #6b7280;">Student Education Loan Application</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Student Information</h3>
+                        <p><strong>Name:</strong> ${application.name}</p>
+                        <p><strong>Student ID:</strong> ${application.id}</p>
+                        <p><strong>Department:</strong> Computer Science</p>
+                        <p><strong>Semester:</strong> ${application.semester}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Loan Details</h3>
+                        <p><strong>Loan Amount:</strong> ${application.amount}</p>
+                        <p><strong>Bank:</strong> State Bank of India</p>
+                        <p><strong>Purpose:</strong> Tuition Fee & Hostel</p>
+                        <p><strong>Duration:</strong> 4 Semesters</p>
+                        <p><strong>Applied Date:</strong> ${application.appliedDate}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Application Status</h3>
+                        <p><span class="status status-under-review">${application.status}</span></p>
+                    </div>
+                    
+                    <div style="margin-top: 30px; text-align: center;">
+                        <p style="color: #6b7280;">This document is for review purposes only.</p>
+                    </div>
+                `;
+                
+                loanApplicationModal.style.display = 'flex';
+            }
+        }
+
+        // Load notifications
+        function loadNotifications() {
+            notificationBody.innerHTML = '';
+            
+            notifications.forEach(notification => {
+                const item = document.createElement('div');
+                item.className = `notification-item ${notification.read ? '' : 'unread'}`;
+                
+                item.innerHTML = `
+                    <div class="notification-title">
+                        <i class="fas fa-bell"></i> ${notification.title}
+                    </div>
+                    <div class="notification-message">${notification.message}</div>
+                    <div class="notification-date">${formatDate(notification.date)}</div>
+                `;
+                
+                notificationBody.appendChild(item);
+            });
+        }
+
+        // Show salary notification
+        function showSalaryNotification() {
+            const unreadSalaryNotifications = notifications.filter(n => 
+                n.title.includes('Salary') && !n.read
+            );
+            
+            if (unreadSalaryNotifications.length > 0) {
+                showSuccessMessage('Salary has been credited to your account! Check notifications for details.');
+            }
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            successMessage.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            successMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Utility function to format dates
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSU - Associate Dean Finance Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        :root {
+            --primary: #0a1a4f;
+            --accent: #d4af37;
+            --accent-light: #f4e4a9;
+            --background: #f8f9fa;
+            --card-bg: #ffffff;
+            --sidebar-bg: #0a1a4f;
+            --header-bg: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --shadow: 0 6px 15px rgba(10, 26, 79, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="rgba(10, 26, 79, 0.05)" stroke-width="1"/></svg>');
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--sidebar-bg) 0%, #08143d 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 5px;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        .logo-circle:hover {
+            transform: rotateY(15deg) rotateX(10deg);
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .university-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .university-motto {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+            perspective: 500px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.2) 0%, transparent 100%);
+            color: white;
+            border-left: 4px solid var(--accent);
+            padding-left: 21px;
+            transform: translateX(5px);
+        }
+
+        .sidebar-menu i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            transition: var(--transition);
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--header-bg) 0%, #f8faff 100%);
+            padding: 18px 35px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            border-bottom: 1px solid rgba(10, 26, 79, 0.1);
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+
+        .header-title i {
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .notification-bell {
+            position: relative;
+            margin-right: 20px;
+            cursor: pointer;
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-role {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-light);
+            background: rgba(10, 26, 79, 0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--accent) 0%, #b8941f 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: var(--transition);
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05) rotateY(10deg);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .welcome-section {
+            margin-bottom: 35px;
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--accent);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .welcome-subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        /* Cards Container */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            transition: var(--transition);
+            border-top: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 15px 30px rgba(10, 26, 79, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .card-icon {
+            transform: rotateY(15deg) scale(1.1);
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .card-footer {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .positive {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .negative {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(10, 26, 79, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 35px;
+            overflow-x: auto;
+            transform-style: preserve-3d;
+        }
+
+        .table-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-title i {
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px 18px;
+            text-align: left;
+            border-bottom: 1px solid rgba(10, 26, 79, 0.1);
+        }
+
+        th {
+            background: rgba(10, 26, 79, 0.05);
+            color: var(--primary);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            cursor: pointer;
+        }
+
+        tr:hover {
+            background: rgba(10, 26, 79, 0.03);
+            transform: translateX(5px);
+            transition: transform 0.2s ease;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #856404;
+        }
+
+        .status-approved {
+            background: rgba(40, 167, 69, 0.2);
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: rgba(220, 53, 69, 0.2);
+            color: #721c24;
+        }
+
+        .status-forwarded {
+            background: rgba(23, 162, 184, 0.2);
+            color: #0c5460;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            perspective: 500px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px) rotateX(5deg);
+        }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #1e7e34 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #1e7e34 0%, #155724 100%);
+            box-shadow: 0 6px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #bd2130 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #bd2130 0%, #721c24 100%);
+            box-shadow: 0 6px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(10, 26, 79, 0.1);
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        /* Charts Section */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            transform-style: preserve-3d;
+        }
+
+        .chart-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .chart-title i {
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        .chart-container {
+            height: 320px;
+            position: relative;
+        }
+
+        /* 3D Chart Container */
+        .chart-3d-container {
+            height: 320px;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(10, 26, 79, 0.05);
+        }
+
+        /* Notifications Panel */
+        .notification-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+            max-height: 500px;
+            overflow-y: auto;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .notification-panel.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) rotateX(10deg);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .notification-panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(10, 26, 79, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .notification-panel-title {
+            font-weight: 600;
+        }
+
+        .notification-panel-body {
+            padding: 0;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(10, 26, 79, 0.1);
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+
+        .notification-item:hover {
+            background: rgba(10, 26, 79, 0.03);
+            transform: translateX(5px);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 18px;
+            flex-shrink: 0;
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--accent);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification-info {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .notification-message {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(90deg, var(--primary) 0%, #08143d 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        .footer-motto {
+            font-style: italic;
+            margin-bottom: 10px;
+            color: var(--accent-light);
+            font-weight: 500;
+        }
+
+        .footer-text {
+            font-size: 14px;
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--primary);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        /* Section Styles */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(10, 26, 79, 0.2);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(10, 26, 79, 0.1);
+        }
+
+        .form-group input:disabled {
+            background-color: rgba(10, 26, 79, 0.05);
+            color: var(--text-light);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #08143d 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(10, 26, 79, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #08143d 0%, #050c24 100%);
+            box-shadow: 0 6px 15px rgba(10, 26, 79, 0.3);
+        }
+
+        /* 3D Elements */
+        .three-d-element {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar .menu-text {
+                display: none;
+            }
+
+            .sidebar-header .university-name,
+            .sidebar-header .university-motto {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 18px;
+            }
+
+            .sidebar-menu i {
+                margin-right: 0;
+            }
+
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .notification-panel {
+                width: 300px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Dashboard -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-circle">
+                        <img src="https://res.cloudinary.com/dgfh929jv/image/upload/v1757714838/ayya_logo_ad9i2j.jpg"
+                            alt="DSU Logo">
+                    </div>
+                </div>
+                <div class="university-name">Dhanalakshmi Srinivasan University</div>
+                <div class="university-motto">Excellence Through Discipline and Dedication</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="#" class="menu-link active" data-section="dashboard-section"><i
+                            class="fas fa-tachometer-alt"></i> <span class="menu-text">Dashboard</span></a></li>
+                <li><a href="#" class="menu-link" data-section="department-expenses"><i class="fas fa-receipt"></i>
+                        <span class="menu-text">Department Expenses</span></a></li>
+                <li><a href="#" class="menu-link" data-section="approvals"><i class="fas fa-check-circle"></i> <span
+                            class="menu-text">Approvals</span></a></li>
+                <li><a href="#" class="menu-link" data-section="reports"><i class="fas fa-file-alt"></i> <span
+                            class="menu-text">Reports</span></a></li>
+                <li><a href="#" class="menu-link" data-section="analytics"><i class="fas fa-chart-line"></i> <span
+                            class="menu-text">Analytics</span></a></li>
+                <li><a href="#" class="menu-link" data-section="notifications-section"><i class="fas fa-bell"></i> <span
+                            class="menu-text">Notifications</span></a></li>
+                <li><a href="#" class="menu-link" data-section="settings"><i class="fas fa-cog"></i> <span
+                            class="menu-text">Settings</span></a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> <span
+                            class="menu-text">Logout</span></a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div>
+                    <button class="mobile-menu-btn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <span class="header-title"><i class="fas fa-tachometer-alt"></i> <span id="header-title">Associate
+                            Dean Dashboard</span></span>
+                </div>
+
+                <div class="user-info">
+                    <div class="notification-bell" id="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">5</span>
+                    </div>
+                    <span class="user-role">Associate Dean</span>
+                    <div class="user-avatar">AD</div>
+                </div>
+            </div>
+
+            <!-- Notification Panel -->
+            <div class="notification-panel" id="notification-panel">
+                <div class="notification-panel-header">
+                    <div class="notification-panel-title">Notifications</div>
+                    <button class="btn btn-sm btn-outline" id="mark-all-read"
+                        style="color: white; border-color: white;">
+                        <i class="fas fa-check-double"></i> Mark all as read
+                    </button>
+                </div>
+                <div class="notification-panel-body">
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">Low Budget Warning</div>
+                            <div class="notification-message">Computer Science department has used 85% of allocated
+                                budget.</div>
+                            <div class="notification-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">Pending Request</div>
+                            <div class="notification-message">Expense request REQ-2023-045 is pending for 4 days.</div>
+                            <div class="notification-time">1 day ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">New Expense Submission</div>
+                            <div class="notification-message">Dr. Sharma submitted a new expense request for ₹85,000.
+                            </div>
+                            <div class="notification-time">3 days ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">Audit Reminder</div>
+                            <div class="notification-message">Internal audit scheduled for next week. Please ensure all
+                                records are updated.</div>
+                            <div class="notification-time">5 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section active">
+                    <!-- Welcome Section -->
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Welcome, Associate Dean</h1>
+                        <p class="welcome-subtitle">Here's an overview of your financial operations at Dhanalakshmi
+                            Srinivasan University</p>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Department Income (This Month)</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹3.45 Cr</div>
+                            <div class="card-footer">
+                                <span class="positive">+5.7%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Department Expenses (This Month)</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹1.24 Cr</div>
+                            <div class="card-footer">
+                                <span class="positive">+1.8%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Pending Approvals</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">12</div>
+                            <div class="card-footer">
+                                <span class="negative">+2</span> from yesterday
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Expense Reduction Target</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">78.3%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 78.3%"></div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <span class="positive">+4.2%</span> from last month
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3 class="chart-title"><i class="fas fa-chart-line"></i> Monthly Department Expenses</h3>
+                            <div class="chart-container">
+                                <canvas id="monthlyExpensesChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Budget Distribution</h3>
+                            <div class="chart-container">
+                                <canvas id="budgetDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3D Chart Section -->
+                    <div class="chart-card">
+                        <h3 class="chart-title"><i class="fas fa-cube"></i> 3D Financial Overview</h3>
+                        <div class="chart-3d-container" id="chart3d"></div>
+                    </div>
+
+                    <!-- Staff Finance Performance -->
+                    <div class="table-container">
+                        <h3 class="table-title"><i class="fas fa-users"></i> Staff Finance Performance</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-sort="name">Faculty Name <i class="fas fa-sort"></i></th>
+                                    <th data-sort="requests">Total Requests <i class="fas fa-sort"></i></th>
+                                    <th data-sort="approved">Approved <i class="fas fa-sort"></i></th>
+                                    <th data-sort="pending">Pending <i class="fas fa-sort"></i></th>
+                                    <th data-sort="rejected">Rejected <i class="fas fa-sort"></i></th>
+                                    <th data-sort="value">Total Value Managed <i class="fas fa-sort"></i></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Dr. Sharma</td>
+                                    <td>24</td>
+                                    <td>18</td>
+                                    <td>4</td>
+                                    <td>2</td>
+                                    <td>₹12.5 L</td>
+                                </tr>
+                                <tr>
+                                    <td>Prof. Kumar</td>
+                                    <td>19</td>
+                                    <td>15</td>
+                                    <td>3</td>
+                                    <td>1</td>
+                                    <td>₹8.7 L</td>
+                                </tr>
+                                <tr>
+                                    <td>Dr. Patel</td>
+                                    <td>32</td>
+                                    <td>26</td>
+                                    <td>5</td>
+                                    <td>1</td>
+                                    <td>₹15.2 L</td>
+                                </tr>
+                                <tr>
+                                    <td>Prof. Joshi</td>
+                                    <td>17</td>
+                                    <td>14</td>
+                                    <td>2</td>
+                                    <td>1</td>
+                                    <td>₹7.8 L</td>
+                                </tr>
+                                <tr>
+                                    <td>Dr. Gupta</td>
+                                    <td>28</td>
+                                    <td>22</td>
+                                    <td>4</td>
+                                    <td>2</td>
+                                    <td>₹13.4 L</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Department Expenses Section -->
+                <div id="department-expenses" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Department Expenses</h1>
+                        <p class="welcome-subtitle">Monitor and analyze expenses across all departments</p>
+                    </div>
+
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Engineering Department</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #0a1a4f 0%, #08143d 100%);">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹42.7 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+7.3%</span> from last quarter
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Science Department</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-flask"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹28.9 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+3.1%</span> from last quarter
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Management Department</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹19.3 L</div>
+                            <div class="card-footer">
+                                <span class="negative">-1.2%</span> from last quarter
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Arts Department</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);">
+                                    <i class="fas fa-palette"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹14.2 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+2.5%</span> from last quarter
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 class="table-title"><i class="fas fa-receipt"></i> Department Expense Details</h3>
+                            <button class="btn btn-primary" id="download-dept-expenses"><i class="fas fa-download"></i>
+                                Export Data</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Budget Allocated</th>
+                                    <th>Expenses</th>
+                                    <th>Remaining</th>
+                                    <th>Utilization %</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Computer Science</td>
+                                    <td>₹65,00,000</td>
+                                    <td>₹52,70,000</td>
+                                    <td>₹12,30,000</td>
+                                    <td>81.1%</td>
+                                    <td><span class="status status-approved">On Track</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mechanical Engineering</td>
+                                    <td>₹58,00,000</td>
+                                    <td>₹47,20,000</td>
+                                    <td>₹10,80,000</td>
+                                    <td>81.4%</td>
+                                    <td><span class="status status-approved">On Track</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Physics</td>
+                                    <td>₹32,00,000</td>
+                                    <td>₹28,90,000</td>
+                                    <td>₹3,10,000</td>
+                                    <td>90.3%</td>
+                                    <td><span class="status status-pending">Review Needed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Chemistry</td>
+                                    <td>₹35,00,000</td>
+                                    <td>₹26,40,000</td>
+                                    <td>₹8,60,000</td>
+                                    <td>75.4%</td>
+                                    <td><span class="status status-approved">On Track</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Business Administration</td>
+                                    <td>₹42,00,000</td>
+                                    <td>₹33,10,000</td>
+                                    <td>₹8,90,000</td>
+                                    <td>78.8%</td>
+                                    <td><span class="status status-approved">On Track</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Approvals Section -->
+                <div id="approvals" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Approval Workflow</h1>
+                        <p class="welcome-subtitle">Manage and process all pending approval requests</p>
+                    </div>
+
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Pending Approvals</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">12</div>
+                            <div class="card-footer">
+                                <span class="negative">+2</span> from yesterday
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Approved This Month</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">47</div>
+                            <div class="card-footer">
+                                <span class="positive">+8</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Rejected This Month</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);">
+                                    <i class="fas fa-times-circle"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">5</div>
+                            <div class="card-footer">
+                                <span class="negative">-3</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Avg. Processing Time</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">
+                                    <i class="fas fa-hourglass-half"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">2.3 days</div>
+                            <div class="card-footer">
+                                <span class="positive">-0.7 days</span> improvement
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 class="table-title"><i class="fas fa-tasks"></i> Approval Requests</h3>
+                            <button class="btn btn-primary" id="download-approvals"><i class="fas fa-download"></i>
+                                Export Data</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Submitted By</th>
+                                    <th>Purpose</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>REQ-2023-045</td>
+                                    <td>Dr. Sharma</td>
+                                    <td>Lab Equipment Upgrade</td>
+                                    <td>₹2,50,000</td>
+                                    <td>15 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm forward-btn"><i class="fas fa-share"></i>
+                                            Forward</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-2023-046</td>
+                                    <td>Prof. Kumar</td>
+                                    <td>Workshop Tools</td>
+                                    <td>₹1,75,000</td>
+                                    <td>16 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm forward-btn"><i class="fas fa-share"></i>
+                                            Forward</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-2023-047</td>
+                                    <td>Dr. Patel</td>
+                                    <td>New Books Purchase</td>
+                                    <td>₹85,000</td>
+                                    <td>17 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm forward-btn"><i class="fas fa-share"></i>
+                                            Forward</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-2023-048</td>
+                                    <td>Mr. Joshi</td>
+                                    <td>Office Furniture</td>
+                                    <td>₹3,20,000</td>
+                                    <td>18 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm forward-btn"><i class="fas fa-share"></i>
+                                            Forward</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-2023-049</td>
+                                    <td>Dr. Gupta</td>
+                                    <td>Research Equipment</td>
+                                    <td>₹1,20,000</td>
+                                    <td>19 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm forward-btn"><i class="fas fa-share"></i>
+                                            Forward</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Section -->
+                <div id="reports" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Financial Reports</h1>
+                        <p class="welcome-subtitle">Generate and view comprehensive financial reports</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 class="table-title"><i class="fas fa-file-alt"></i> Financial Reports</h3>
+                            <button class="btn btn-primary" id="generate-report-btn"><i class="fas fa-plus"></i>
+                                Generate New Report</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Report ID</th>
+                                    <th>Report Type</th>
+                                    <th>Period</th>
+                                    <th>Generated On</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>FR-2023-001</td>
+                                    <td>Annual Financial Statement</td>
+                                    <td>FY 2022-23</td>
+                                    <td>15 Apr 2023</td>
+                                    <td><span class="status status-approved">Approved</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-report-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="pdf"><i
+                                                class="fas fa-download"></i> PDF</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="csv"><i
+                                                class="fas fa-download"></i> CSV</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>FR-2023-002</td>
+                                    <td>Quarterly Budget Report</td>
+                                    <td>Q1 2023-24</td>
+                                    <td>10 Jul 2023</td>
+                                    <td><span class="status status-approved">Approved</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-report-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="pdf"><i
+                                                class="fas fa-download"></i> PDF</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="csv"><i
+                                                class="fas fa-download"></i> CSV</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>FR-2023-003</td>
+                                    <td>Fee Collection Report</td>
+                                    <td>Aug 2023</td>
+                                    <td>5 Sep 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-report-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="pdf"><i
+                                                class="fas fa-download"></i> PDF</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="csv"><i
+                                                class="fas fa-download"></i> CSV</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>FR-2023-004</td>
+                                    <td>Expense Analysis</td>
+                                    <td>Jul-Sep 2023</td>
+                                    <td>10 Oct 2023</td>
+                                    <td><span class="status status-approved">Approved</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-report-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="pdf"><i
+                                                class="fas fa-download"></i> PDF</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="csv"><i
+                                                class="fas fa-download"></i> CSV</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Budget Allocated vs Used</h3>
+                            <div class="chart-container">
+                                <canvas id="budgetVsUsedChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3 class="chart-title"><i class="fas fa-filter"></i> Report Filters</h3>
+                            <div style="padding: 20px;">
+                                <div class="form-group">
+                                    <label for="report-month">Select Month</label>
+                                    <select id="report-month">
+                                        <option value="january">January</option>
+                                        <option value="february">February</option>
+                                        <option value="march">March</option>
+                                        <option value="april">April</option>
+                                        <option value="may">May</option>
+                                        <option value="june">June</option>
+                                        <option value="july">July</option>
+                                        <option value="august">August</option>
+                                        <option value="september">September</option>
+                                        <option value="october" selected>October</option>
+                                        <option value="november">November</option>
+                                        <option value="december">December</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="report-department">Select Department</label>
+                                    <select id="report-department">
+                                        <option value="all">All Departments</option>
+                                        <option value="engineering">Engineering</option>
+                                        <option value="science">Science</option>
+                                        <option value="management">Management</option>
+                                        <option value="arts">Arts</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary" style="width: 100%;" id="apply-filters-btn"><i
+                                        class="fas fa-filter"></i> Apply Filters</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div id="analytics" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Analytics & Insights</h1>
+                        <p class="welcome-subtitle">Deep insights into university financial performance</p>
+                    </div>
+
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Average Approval Time</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #0a1a4f 0%, #08143d 100%);">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">2.3 days</div>
+                            <div class="card-footer">
+                                <span class="positive">-0.7 days</span> improvement
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Monthly Department Savings</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">12.5%</div>
+                            <div class="card-footer">
+                                <span class="positive">+2.1%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Approval Efficiency</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">87.3%</div>
+                            <div class="card-footer">
+                                <span class="positive">+3.2%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Budget Remaining</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">
+                                    <i class="fas fa-wallet"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹2.45 Cr</div>
+                            <div class="card-footer">
+                                <span class="negative">-8.7%</span> from last month
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Budget Distribution</h3>
+                            <div class="chart-container">
+                                <canvas id="analyticsBudgetChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Performance KPIs</h3>
+                            <div class="chart-container">
+                                <canvas id="kpiChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Section -->
+                <div id="notifications-section" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Notifications</h1>
+                        <p class="welcome-subtitle">Stay updated with important alerts and reminders</p>
+                    </div>
+
+                    <div class="notifications-container">
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="notification-info">
+                                <div class="notification-title">Low Budget Warning</div>
+                                <div class="notification-message">Computer Science department has used 85% of allocated
+                                    budget.</div>
+                                <div class="notification-time">2 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="notification-info">
+                                <div class="notification-title">Pending Request</div>
+                                <div class="notification-message">Expense request REQ-2023-045 is pending for 4 days.
+                                </div>
+                                <div class="notification-time">1 day ago</div>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="notification-info">
+                                <div class="notification-title">New Expense Submission</div>
+                                <div class="notification-message">Dr. Sharma submitted a new expense request for
+                                    ₹85,000.</div>
+                                <div class="notification-time">3 days ago</div>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div class="notification-info">
+                                <div class="notification-title">Audit Reminder</div>
+                                <div class="notification-message">Internal audit scheduled for next week. Please ensure
+                                    all records are updated.</div>
+                                <div class="notification-time">5 days ago</div>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="notification-info">
+                                <div class="notification-title">Salary Disbursement</div>
+                                <div class="notification-message">Monthly salary disbursement completed for all staff.
+                                </div>
+                                <div class="notification-time">1 week ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">System Settings</h1>
+                        <p class="welcome-subtitle">Configure your dashboard preferences and system settings</p>
+                    </div>
+
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Profile Settings</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #0a1a4f 0%, #08143d 100%);">
+                                    <i class="fas fa-user-cog"></i>
+                                </div>
+                            </div>
+                            <div style="padding: 15px 0;">
+                                <div class="form-group">
+                                    <label for="full-name">Full Name</label>
+                                    <input type="text" id="full-name" value="Dr. Rajesh Kumar">
+                                </div>
+                                <div class="form-group">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" id="email" value="associate.dean@dsu.edu.in">
+                                </div>
+                                <div class="form-group">
+                                    <label for="department">Department</label>
+                                    <input type="text" id="department" value="Accounts & Finance" disabled>
+                                </div>
+                                <button class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> Update
+                                    Profile</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Password Change</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                            </div>
+                            <div style="padding: 15px 0;">
+                                <div class="form-group">
+                                    <label for="current-password">Current Password</label>
+                                    <input type="password" id="current-password">
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-password">New Password</label>
+                                    <input type="password" id="new-password">
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirm-password">Confirm New Password</label>
+                                    <input type="password" id="confirm-password">
+                                </div>
+                                <button class="btn btn-primary" style="width: 100%;"><i class="fas fa-key"></i> Update
+                                    Password</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Theme Settings</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-palette"></i>
+                                </div>
+                            </div>
+                            <div style="padding: 15px 0;">
+                                <div class="form-group">
+                                    <label for="theme">Theme</label>
+                                    <select id="theme">
+                                        <option value="light">Light Theme</option>
+                                        <option value="dark">Dark Theme</option>
+                                        <option value="auto">Auto (System Default)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="language">Language</label>
+                                    <select id="language">
+                                        <option value="en">English</option>
+                                        <option value="hi">Hindi</option>
+                                        <option value="ta">Tamil</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> Save
+                                    Preferences</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p class="footer-motto">Excellence Through Discipline and Dedication</p>
+                <p class="footer-text">Developed under the guidance of the Associate Dean — Accounts & Finance
+                    Department, Dhanalakshmi Srinivasan University.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const sidebar = document.querySelector('.sidebar');
+        const menuLinks = document.querySelectorAll('.menu-link');
+        const sections = document.querySelectorAll('.section');
+        const headerTitle = document.getElementById('header-title');
+        const notificationBell = document.getElementById('notification-bell');
+        const notificationPanel = document.getElementById('notification-panel');
+        const markAllReadBtn = document.getElementById('mark-all-read');
+        const logoutBtn = document.getElementById('logout-btn');
+        const forwardButtons = document.querySelectorAll('.forward-btn');
+        const rejectButtons = document.querySelectorAll('.reject-btn');
+        const downloadReportButtons = document.querySelectorAll('.download-report-btn');
+        const viewReportButtons = document.querySelectorAll('.view-report-btn');
+        const downloadDeptExpensesBtn = document.getElementById('download-dept-expenses');
+        const downloadApprovalsBtn = document.getElementById('download-approvals');
+        const generateReportBtn = document.getElementById('generate-report-btn');
+        const applyFiltersBtn = document.getElementById('apply-filters-btn');
+        const tableHeaders = document.querySelectorAll('th[data-sort]');
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function () {
+            initDashboard();
+        });
+
+        // Mobile Menu Toggle
+        mobileMenuBtn.addEventListener('click', function () {
+            sidebar.classList.toggle('active');
+        });
+
+        // Menu Navigation
+        menuLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                // Don't prevent default for logout link
+                if (this.getAttribute('id') !== 'logout-btn') {
+                    e.preventDefault();
+
+                    // Remove active class from all links
+                    menuLinks.forEach(l => l.classList.remove('active'));
+
+                    // Add active class to clicked link
+                    this.classList.add('active');
+
+                    // Hide all sections
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Show the selected section
+                    const sectionId = this.getAttribute('data-section');
+                    document.getElementById(sectionId).classList.add('active');
+
+                    // Update header title
+                    const menuText = this.querySelector('.menu-text').textContent;
+                    headerTitle.textContent = menuText;
+                }
+            });
+        });
+
+        // Notification Panel Toggle
+        notificationBell.addEventListener('click', function () {
+            notificationPanel.classList.toggle('active');
+        });
+
+        // Mark All Notifications as Read
+        markAllReadBtn.addEventListener('click', function () {
+            const notificationBadge = document.querySelector('.notification-badge');
+            notificationBadge.style.display = 'none';
+            alert('All notifications marked as read');
+        });
+
+        // Close notification panel when clicking outside
+        document.addEventListener('click', function (e) {
+            if (!notificationBell.contains(e.target) && !notificationPanel.contains(e.target)) {
+                notificationPanel.classList.remove('active');
+            }
+        });
+
+        // Forward Request
+        forwardButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const statusCell = row.querySelector('.status');
+                statusCell.textContent = 'Forwarded';
+                statusCell.className = 'status status-forwarded';
+
+                // Remove action buttons
+                row.querySelector('td:last-child').innerHTML = '<span style="color: var(--info);"><i class="fas fa-share"></i> Forwarded to Dean</span>';
+
+                // Show confirmation message
+                alert('Request has been forwarded to the Dean successfully');
+            });
+        });
+
+        // Reject Request
+        rejectButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const statusCell = row.querySelector('.status');
+                statusCell.textContent = 'Rejected';
+                statusCell.className = 'status status-rejected';
+
+                // Remove action buttons
+                row.querySelector('td:last-child').innerHTML = '<span style="color: var(--danger);"><i class="fas fa-times-circle"></i> Rejected</span>';
+
+                // Show confirmation message
+                alert('Request has been rejected');
+            });
+        });
+
+        // Download Report Functionality
+        downloadReportButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const format = this.getAttribute('data-format');
+                const row = this.closest('tr');
+                const reportId = row.cells[0].textContent;
+                const reportType = row.cells[1].textContent;
+
+                // Show loading state
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+                this.disabled = true;
+
+                // Simulate download process
+                setTimeout(() => {
+                    // Create a blob with sample data
+                    let blob, filename;
+
+                    if (format === 'pdf') {
+                        // For PDF, we would use jsPDF in a real implementation
+                        // Here we just create a text file for demonstration
+                        const content = `Dhanalakshmi Srinivasan University Financial Report\n\nReport ID: ${reportId}\nType: ${reportType}\nGenerated on: ${new Date().toLocaleDateString()}\n\nThis is a sample financial report for demonstration purposes.`;
+                        blob = new Blob([content], { type: 'application/pdf' });
+                        filename = `${reportId}_${reportType.replace(/\s+/g, '_')}.pdf`;
+                    } else if (format === 'csv') {
+                        // For CSV
+                        const content = `Report ID,Type,Period,Generated On\n${reportId},${reportType},${row.cells[2].textContent},${row.cells[3].textContent}`;
+                        blob = new Blob([content], { type: 'text/csv' });
+                        filename = `${reportId}_${reportType.replace(/\s+/g, '_')}.csv`;
+                    }
+
+                    // Create download link
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+
+                    // Clean up
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 100);
+
+                    // Restore button state
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+
+                    // Show success message
+                    alert(`Report downloaded successfully as ${format.toUpperCase()}`);
+                }, 1500);
+            });
+        });
+
+        // View Report Functionality
+        viewReportButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const reportId = row.cells[0].textContent;
+                const reportType = row.cells[1].textContent;
+
+                // In a real application, this would open a modal or new page with the report
+                // For now, we'll just show an alert
+                alert(`Viewing report: ${reportId} - ${reportType}\n\nThis would open a detailed view of the report in a real application.`);
+            });
+        });
+
+        // Download Department Expenses
+        downloadDeptExpensesBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+            this.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                // Create CSV content
+                const csvContent = "Department,Budget Allocated,Expenses,Remaining,Utilization %,Status\n" +
+                    "Computer Science,₹65,00,000,₹52,70,000,₹12,30,000,81.1%,On Track\n" +
+                    "Mechanical Engineering,₹58,00,000,₹47,20,000,₹10,80,000,81.4%,On Track\n" +
+                    "Physics,₹32,00,000,₹28,90,000,₹3,10,000,90.3%,Review Needed\n" +
+                    "Chemistry,₹35,00,000,₹26,40,000,₹8,60,000,75.4%,On Track\n" +
+                    "Business Administration,₹42,00,000,₹33,10,000,₹8,90,000,78.8%,On Track";
+
+                // Create blob and download
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'DSU_Department_Expenses.csv';
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert('Department expenses data exported successfully as CSV');
+            }, 1500);
+        });
+
+        // Download Approvals Data
+        downloadApprovalsBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+            this.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                // Create CSV content
+                const csvContent = "Request ID,Submitted By,Purpose,Amount,Date,Status\n" +
+                    "REQ-2023-045,Dr. Sharma,Lab Equipment Upgrade,₹2,50,000,15 Oct 2023,Pending\n" +
+                    "REQ-2023-046,Prof. Kumar,Workshop Tools,₹1,75,000,16 Oct 2023,Pending\n" +
+                    "REQ-2023-047,Dr. Patel,New Books Purchase,₹85,000,17 Oct 2023,Pending\n" +
+                    "REQ-2023-048,Mr. Joshi,Office Furniture,₹3,20,000,18 Oct 2023,Pending\n" +
+                    "REQ-2023-049,Dr. Gupta,Research Equipment,₹1,20,000,19 Oct 2023,Pending";
+
+                // Create blob and download
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'DSU_Approvals_Data.csv';
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert('Approvals data exported successfully as CSV');
+            }, 1500);
+        });
+
+        // Generate New Report
+        generateReportBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            this.disabled = true;
+
+            // Simulate report generation process
+            setTimeout(() => {
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message and open modal in real implementation
+                alert('New financial report generated successfully! The report has been added to the reports list.');
+            }, 2000);
+        });
+
+        // Apply Filters for Reports
+        applyFiltersBtn.addEventListener('click', function () {
+            const month = document.getElementById('report-month').value;
+            const department = document.getElementById('report-department').value;
+
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying...';
+            this.disabled = true;
+
+            // Simulate filter application
+            setTimeout(() => {
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show confirmation
+                alert(`Filters applied:\n- Month: ${month}\n- Department: ${department}\n\nThe charts and data have been updated accordingly.`);
+            }, 1500);
+        });
+
+        // Table Sorting Functionality
+        tableHeaders.forEach(header => {
+            header.addEventListener('click', function () {
+                const table = this.closest('table');
+                const tbody = table.querySelector('tbody');
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                const sortKey = this.getAttribute('data-sort');
+                const isNumeric = ['requests', 'approved', 'pending', 'rejected', 'value'].includes(sortKey);
+
+                // Toggle sort direction
+                const isAscending = !this.classList.contains('asc');
+                this.classList.toggle('asc', isAscending);
+                this.classList.toggle('desc', !isAscending);
+
+                // Update sort icon
+                const icon = this.querySelector('i');
+                icon.className = isAscending ? 'fas fa-sort-up' : 'fas fa-sort-down';
+
+                // Sort rows
+                rows.sort((a, b) => {
+                    let aValue = a.cells[getCellIndex(this)].textContent;
+                    let bValue = b.cells[getCellIndex(this)].textContent;
+
+                    if (isNumeric) {
+                        // Extract numbers from strings like "₹12.5 L" -> 1250000
+                        aValue = extractNumericValue(aValue);
+                        bValue = extractNumericValue(bValue);
+                    }
+
+                    if (isAscending) {
+                        return aValue > bValue ? 1 : -1;
+                    } else {
+                        return aValue < bValue ? 1 : -1;
+                    }
+                });
+
+                // Re-append sorted rows
+                rows.forEach(row => tbody.appendChild(row));
+            });
+        });
+
+        // Helper function to get cell index
+        function getCellIndex(header) {
+            const headers = Array.from(header.parentElement.children);
+            return headers.indexOf(header);
+        }
+
+        // Helper function to extract numeric value from formatted strings
+        function extractNumericValue(str) {
+            // Remove currency symbols and commas
+            let cleanStr = str.replace(/[₹,]/g, '').trim();
+
+            // Handle lakh values (L)
+            if (cleanStr.includes('L')) {
+                return parseFloat(cleanStr.replace('L', '')) * 100000;
+            }
+
+            // Handle crore values (Cr)
+            if (cleanStr.includes('Cr')) {
+                return parseFloat(cleanStr.replace('Cr', '')) * 10000000;
+            }
+
+            // Handle regular numbers
+            return parseFloat(cleanStr) || 0;
+        }
+
+        // Initialize Charts
+        function initCharts() {
+            // Monthly Expenses Chart
+            const monthlyExpensesCtx = document.getElementById('monthlyExpensesChart').getContext('2d');
+            new Chart(monthlyExpensesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                    datasets: [{
+                        label: 'Department Expenses (in Lakhs)',
+                        data: [85, 78, 92, 65, 87, 93, 101, 95, 112, 124],
+                        borderColor: '#0a1a4f',
+                        backgroundColor: 'rgba(10, 26, 79, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Amount (in Lakhs)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Budget Distribution Chart
+            const budgetDistributionCtx = document.getElementById('budgetDistributionChart').getContext('2d');
+            new Chart(budgetDistributionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Engineering', 'Science', 'Management', 'Arts', 'Administration'],
+                    datasets: [{
+                        data: [35, 25, 20, 12, 8],
+                        backgroundColor: [
+                            '#0a1a4f',
+                            '#28a745',
+                            '#ffc107',
+                            '#dc3545',
+                            '#17a2b8'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Budget vs Used Chart
+            const budgetVsUsedCtx = document.getElementById('budgetVsUsedChart').getContext('2d');
+            new Chart(budgetVsUsedCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Engineering', 'Science', 'Management', 'Arts'],
+                    datasets: [
+                        {
+                            label: 'Budget Allocated',
+                            data: [65, 32, 42, 28],
+                            backgroundColor: 'rgba(10, 26, 79, 0.7)',
+                            borderColor: '#0a1a4f',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Budget Used',
+                            data: [52.7, 28.9, 33.1, 19.3],
+                            backgroundColor: 'rgba(212, 175, 55, 0.7)',
+                            borderColor: '#d4af37',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Amount (in Lakhs)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Analytics Budget Chart
+            const analyticsBudgetCtx = document.getElementById('analyticsBudgetChart').getContext('2d');
+            new Chart(analyticsBudgetCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Salaries', 'Infrastructure', 'Research', 'Equipment', 'Administration'],
+                    datasets: [{
+                        data: [45, 20, 15, 12, 8],
+                        backgroundColor: [
+                            '#0a1a4f',
+                            '#28a745',
+                            '#ffc107',
+                            '#dc3545',
+                            '#17a2b8'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // KPI Chart
+            const kpiCtx = document.getElementById('kpiChart').getContext('2d');
+            new Chart(kpiCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Budget Utilization', 'Approval Efficiency', 'Cost Savings', 'Timely Processing', 'Compliance'],
+                    datasets: [{
+                        label: 'Current Performance',
+                        data: [85, 87, 78, 82, 90],
+                        backgroundColor: 'rgba(10, 26, 79, 0.2)',
+                        borderColor: '#0a1a4f',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0a1a4f'
+                    }, {
+                        label: 'Target',
+                        data: [90, 90, 85, 85, 95],
+                        backgroundColor: 'rgba(212, 175, 55, 0.2)',
+                        borderColor: '#d4af37',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#d4af37'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Initialize 3D Chart
+            init3DChart();
+        }
+
+        // Initialize 3D Chart with Three.js
+        function init3DChart() {
+            const container = document.getElementById('chart3d');
+
+            // Create scene
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8f9fa);
+
+            // Create camera
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // Create renderer
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Add controls
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.25;
+
+            // Add lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            // Create 3D bars for financial data
+            const data = [3.45, 1.24, 0.42, 0.28, 0.19, 0.14]; // Financial data in Cr
+            const colors = [0x28a745, 0xdc3545, 0x0a1a4f, 0x28a745, 0xffc107, 0xdc3545];
+            const labels = ['Income', 'Expenses', 'Eng', 'Sci', 'Mgmt', 'Arts'];
+
+            data.forEach((value, i) => {
+                const geometry = new THREE.BoxGeometry(0.8, value, 0.8);
+                const material = new THREE.MeshPhongMaterial({ color: colors[i] });
+                const bar = new THREE.Mesh(geometry, material);
+
+                bar.position.x = (i - data.length / 2) * 1.2;
+                bar.position.y = value / 2;
+
+                scene.add(bar);
+
+                // Add label (simplified - in a real app you'd use sprite or CSS2D)
+                const labelGeometry = new THREE.PlaneGeometry(0.8, 0.2);
+                const labelMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x0a1a4f,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                const label = new THREE.Mesh(labelGeometry, labelMaterial);
+                label.position.set(bar.position.x, -0.5, 0.5);
+                label.rotation.x = -Math.PI / 2;
+                scene.add(label);
+            });
+
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // Handle window resize
+            window.addEventListener('resize', function () {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        // Initialize Dashboard
+        function initDashboard() {
+            // Initialize charts
+            initCharts();
+
+            // Add logout confirmation
+            logoutBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (confirm('Are you sure you want to logout?')) {
+                    // In a real application, this would redirect to logout endpoint
+                    alert('Logging out... Redirecting to login page.');
+                    window.location.href = 'index.html';
+                }
+            });
+
+            // Initialize progress bars animation
+            animateProgressBars();
+        }
+
+        // Animate progress bars on page load
+        function animateProgressBars() {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const targetWidth = bar.style.width;
+                bar.style.width = '0%';
+
+                setTimeout(() => {
+                    bar.style.width = targetWidth;
+                }, 500);
+            });
+        }
+
+        // Add some sample data updates for demonstration
+        setInterval(() => {
+            // Randomly update some card values for demo purposes
+            const cards = document.querySelectorAll('.card-value');
+            cards.forEach(card => {
+                if (Math.random() > 0.7) { // 30% chance to update
+                    const currentValue = card.textContent;
+                    // Only update numeric values, not text like "12" (for pending approvals)
+                    if (currentValue.includes('₹') || currentValue.includes('%') || currentValue.includes('days')) {
+                        // Add small random variation for demo
+                        const variation = (Math.random() - 0.5) * 0.1; // ±5% variation
+                        let newValue;
+
+                        if (currentValue.includes('₹')) {
+                            // Handle currency values
+                            const numericValue = extractNumericValue(currentValue);
+                            newValue = numericValue * (1 + variation);
+
+                            if (currentValue.includes('Cr')) {
+                                card.textContent = '₹' + (newValue / 10000000).toFixed(2) + ' Cr';
+                            } else if (currentValue.includes('L')) {
+                                card.textContent = '₹' + (newValue / 100000).toFixed(1) + ' L';
+                            }
+                        } else if (currentValue.includes('%')) {
+                            // Handle percentage values
+                            const numericValue = parseFloat(currentValue);
+                            newValue = Math.max(0, Math.min(100, numericValue * (1 + variation)));
+                            card.textContent = newValue.toFixed(1) + '%';
+                        } else if (currentValue.includes('days')) {
+                            // Handle time values
+                            const numericValue = parseFloat(currentValue);
+                            newValue = Math.max(0.1, numericValue * (1 + variation));
+                            card.textContent = newValue.toFixed(1) + ' days';
+                        }
+                    }
+                }
+            });
+        }, 10000); // Update every 10 seconds
+    </script>
+</body>
+
+</html>

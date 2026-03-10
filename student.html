@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSU Student Finance Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a3a8f;
+            --primary-light: #2d4db3;
+            --primary-dark: #0d2563;
+            --secondary: #ffd700;
+            --secondary-light: #ffed4e;
+            --secondary-dark: #e6c200;
+            --accent: #06b6d4;
+            --accent-light: #22d3ee;
+            --accent-dark: #0891b2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --text-light: #ffffff;
+            --text-dark: #1f2937;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(255, 255, 255, 0.3);
+            --sidebar-bg: rgba(26, 58, 143, 0.95);
+            --header-bg: linear-gradient(135deg, #1a3a8f 0%, #2d4db3 100%);
+            --body-bg: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 100%);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-3d: 0 20px 40px rgba(0, 0, 0, 0.15), 0 15px 15px rgba(0, 0, 0, 0.1);
+            --shadow-float: 0 30px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--body-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow-3d);
+            z-index: 100;
+            transition: all 0.3s ease;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotate 20s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            overflow: hidden;
+            border: 3px solid white;
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: rotate 20s linear infinite reverse;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--secondary), white);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 5px;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            position: relative;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--secondary);
+            transform: translateX(5px);
+        }
+
+        .nav-links i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .notification-badge {
+            background: var(--secondary);
+            color: var(--primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            position: absolute;
+            right: 20px;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--body-bg);
+            margin-left: 280px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 30px;
+            background: var(--header-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-3d);
+            color: white;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://res.cloudinary.com/dgfh929jv/image/upload/v1757714838/ayya_logo_ad9i2j.jpg') no-repeat center right;
+            background-size: contain;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .user-details h3 {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .user-details p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .notification-icon {
+            position: relative;
+            font-size: 1.3rem;
+            color: white;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .notification-icon:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--secondary);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Horizontal Dashboard */
+        .horizontal-dashboard {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+        }
+
+        .dashboard-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-3d);
+            transition: all 0.3s ease;
+            border: 1px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            min-width: 280px;
+            flex: 1;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-float);
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+            color: var(--primary);
+            background: rgba(26, 58, 143, 0.1);
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .card-desc {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        /* Tables */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-3d);
+            margin-bottom: 30px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: rgba(26, 58, 143, 0.05);
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        tr:hover {
+            background: rgba(26, 58, 143, 0.03);
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-overdue {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-partial {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 58, 143, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e59409;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.85rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: 1px solid #d1d5db;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-float);
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-dark);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--danger);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 58, 143, 0.2);
+        }
+
+        .loan-status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Progress Tracker */
+        .progress-tracker {
+            margin-top: 25px;
+        }
+
+        .progress-tracker h4 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+        }
+
+        .tracker-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 30px 0;
+        }
+
+        .tracker-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+
+        .tracker-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            color: #6b7280;
+        }
+
+        .step-icon.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step-icon.completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        .step-label.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Notification Panel */
+        .notification-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 380px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow-float);
+            z-index: 1001;
+            display: none;
+            animation: slideInRight 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification-panel.active {
+            display: block;
+        }
+
+        .notification-header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-body {
+            padding: 15px 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .notification-item:hover {
+            background: #f9fafb;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item.unread {
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification-message {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .notification-date {
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        /* Fee Structure */
+        .semester-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .semester-btn {
+            padding: 10px 20px;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .semester-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .payment-method {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .payment-method.active {
+            border-color: var(--primary);
+            background: rgba(26, 58, 143, 0.05);
+        }
+
+        .payment-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        /* Currency */
+        .currency {
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Help Section */
+        .help-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-3d);
+            margin-bottom: 30px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .help-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .help-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .help-item {
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .help-item h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .help-item p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Scholarship Section */
+        .scholarship-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-3d);
+            margin-bottom: 30px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .scholarship-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scholarship-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .scholarship-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid var(--secondary);
+            transition: all 0.3s;
+        }
+
+        .scholarship-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .scholarship-card h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .scholarship-card p {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* Cultural Badge */
+        .cultural-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .cultural-tamil {
+            background: linear-gradient(135deg, #ff9933, #ff6600);
+            color: white;
+        }
+
+        .cultural-telugu {
+            background: linear-gradient(135deg, #138808, #006400);
+            color: white;
+        }
+
+        .cultural-kerala {
+            background: linear-gradient(135deg, #006a4e, #004d38);
+            color: white;
+        }
+
+        /* Cultural Scholarship Banner */
+        .cultural-banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow-3d);
+        }
+
+        .cultural-icon {
+            font-size: 2.5rem;
+        }
+
+        .cultural-content h3 {
+            margin-bottom: 5px;
+            font-size: 1.3rem;
+        }
+
+        .cultural-content p {
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        /* Smart Panel Title */
+        .panel-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--primary-dark);
+            text-align: center;
+            position: relative;
+        }
+
+        .panel-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        /* Profile Section */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .profile-sidebar {
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 20px;
+            box-shadow: var(--shadow-3d);
+        }
+
+        /* Success Message */
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+
+        /* Eligibility Modal */
+        .eligibility-content {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .eligibility-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .eligibility-item h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .eligibility-item ul {
+            padding-left: 20px;
+            color: #6b7280;
+        }
+
+        .eligibility-item li {
+            margin-bottom: 8px;
+        }
+
+        /* Scholarship Application Form */
+        .scholarship-form {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        /* Payment Processing */
+        .payment-processing {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .payment-processing i {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .payment-processing h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .payment-processing p {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        /* Payment Success */
+        .payment-success {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .payment-success i {
+            font-size: 4rem;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+
+        .payment-success h3 {
+            margin-bottom: 15px;
+            color: var(--success);
+        }
+
+        .payment-success p {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        /* Department Cards */
+        .department-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .department-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .department-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .department-card h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .department-card p {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 250px;
+            }
+            .main-content {
+                margin-left: 250px;
+            }
+            .horizontal-dashboard {
+                flex-wrap: wrap;
+            }
+            .dashboard-card {
+                min-width: calc(50% - 12.5px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .dashboard-card {
+                min-width: 100%;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-info {
+                flex-direction: column;
+            }
+            
+            .cultural-banner {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-circle">
+                    <img src="https://res.cloudinary.com/dgfh929jv/image/upload/v1757714838/ayya_logo_ad9i2j.jpg" alt="DSU Logo">
+                </div>
+                <h1>DSU Student Portal</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" data-section="dashboard"><i class="fas fa-home"></i> Smart Control Panel</a></li>
+                <li><a href="#" data-section="fee-details"><i class="fas fa-file-invoice-dollar"></i> My Finance</a></li>
+                <li><a href="#" data-section="payment-history"><i class="fas fa-history"></i> Payment History</a></li>
+                <li><a href="#" data-section="pending-fees"><i class="fas fa-clock"></i> Pending Fees</a></li>
+                <li><a href="#" data-section="education-loan" id="loanSection"><i class="fas fa-hand-holding-usd"></i> Loan Tracker</a></li>
+                <li><a href="#" data-section="scholarship"><i class="fas fa-award"></i> Scholarships</a></li>
+                <li><a href="#" data-section="receipts"><i class="fas fa-receipt"></i> Receipts</a></li>
+                <li><a href="#" data-section="profile"><i class="fas fa-user"></i> My Profile</a></li>
+                <li><a href="#" id="notificationBtn"><i class="fas fa-bell"></i> Notifications <span class="notification-badge" id="notificationCount">3</span></a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>DSU Student Finance Portal</h1>
+                <div class="header-actions">
+                    <div class="notification-icon" id="notificationIcon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">JS</div>
+                        <div class="user-details">
+                            <h3>John Smith <span class="cultural-badge cultural-tamil"><i class="fas fa-flag"></i> Tamil</span></h3>
+                            <p>Computer Science - 3rd Year | Management Seat</p>
+                        </div>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+
+            <!-- Smart Control Panel -->
+            <div id="dashboard-section">
+                <h2 class="panel-title">Smart Control Panel</h2>
+                
+                <!-- Cultural Scholarship Banner -->
+                <div class="cultural-banner">
+                    <div class="cultural-icon">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <div class="cultural-content">
+                        <h3>Tamil Nadu Student Scholarship</h3>
+                        <p>You're eligible for TN Government scholarships based on your cultural identification.</p>
+                        <button class="btn btn-warning" id="viewEligibilityBtn"><i class="fas fa-file-alt"></i> View Eligibility & Apply</button>
+                    </div>
+                </div>
+                
+                <!-- Horizontal Dashboard -->
+                <div class="horizontal-dashboard">
+                    <div class="dashboard-card" data-section="fee-details">
+                        <div class="card-header">
+                            <div class="card-title">Total Fee</div>
+                            <div class="card-icon"><i class="fas fa-rupee-sign"></i></div>
+                        </div>
+                        <div class="card-value currency">₹4,80,000</div>
+                        <div class="card-desc">For 4 Years (8 Semesters)</div>
+                    </div>
+                    <div class="dashboard-card" data-section="payment-history">
+                        <div class="card-header">
+                            <div class="card-title">Paid Amount</div>
+                            <div class="card-icon"><i class="fas fa-check-circle"></i></div>
+                        </div>
+                        <div class="card-value currency">₹3,36,000</div>
+                        <div class="card-desc">70% of total fee paid</div>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    <div class="dashboard-card" data-section="pending-fees">
+                        <div class="card-header">
+                            <div class="card-title">Remaining Balance</div>
+                            <div class="card-icon"><i class="fas fa-exclamation-circle"></i></div>
+                        </div>
+                        <div class="card-value currency">₹1,44,000</div>
+                        <div class="card-desc">Due by Dec 15, 2024</div>
+                    </div>
+                    <div class="dashboard-card" data-section="education-loan">
+                        <div class="card-header">
+                            <div class="card-title">Loan Status</div>
+                            <div class="card-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                        </div>
+                        <div class="card-value">Pending</div>
+                        <div class="card-desc">Under Faculty Review</div>
+                    </div>
+                </div>
+
+                <!-- Department Information -->
+                <div class="table-container">
+                    <div class="table-title"><i class="fas fa-university"></i> Department Information</div>
+                    <div id="department-info">
+                        <!-- Department info will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fee Details Section -->
+            <div class="table-container" id="fee-details-section" style="display: none;">
+                <div class="table-title"><i class="fas fa-file-invoice-dollar"></i> My Finance</div>
+                
+                <div class="semester-selector">
+                    <button class="semester-btn active" data-semester="1">Semester 1</button>
+                    <button class="semester-btn" data-semester="2">Semester 2</button>
+                    <button class="semester-btn" data-semester="3">Semester 3</button>
+                    <button class="semester-btn" data-semester="4">Semester 4</button>
+                    <button class="semester-btn" data-semester="5">Semester 5</button>
+                    <button class="semester-btn" data-semester="6">Semester 6</button>
+                    <button class="semester-btn" data-semester="7">Semester 7</button>
+                    <button class="semester-btn" data-semester="8">Semester 8</button>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fee Type</th>
+                            <th>Amount (₹)</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fee-table-body">
+                        <!-- Fee data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Payment History Section -->
+            <div class="table-container" id="payment-history-section" style="display: none;">
+                <div class="table-title"><i class="fas fa-history"></i> Payment History</div>
+                
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All Transactions</button>
+                    <button class="filter-btn" data-filter="paid">Paid</button>
+                    <button class="filter-btn" data-filter="partial">Partial Paid</button>
+                    <button class="filter-btn" data-filter="unpaid">Unpaid</button>
+                    <button class="filter-btn" data-filter="cancelled">Cancelled</button>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Transaction ID</th>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payment-table-body">
+                        <!-- Payment data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pending Fees Section -->
+            <div class="table-container" id="pending-fees-section" style="display: none;">
+                <div class="table-title"><i class="fas fa-clock"></i> Pending Fees</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fee Type</th>
+                            <th>Semester</th>
+                            <th>Amount (₹)</th>
+                            <th>Due Date</th>
+                            <th>Days Remaining</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pending-table-body">
+                        <!-- Pending fees data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Scholarship Section -->
+            <div class="scholarship-section" id="scholarship-section" style="display: none;">
+                <div class="scholarship-title"><i class="fas fa-award"></i> Available Scholarships</div>
+                
+                <!-- Cultural Scholarship Cards -->
+                <div class="cultural-banner" style="margin-bottom: 25px;">
+                    <div class="cultural-icon">
+                        <i class="fas fa-globe-asia"></i>
+                    </div>
+                    <div class="cultural-content">
+                        <h3>Cultural Scholarships Available</h3>
+                        <p>Based on your Tamil cultural identification, you're eligible for these special scholarships.</p>
+                    </div>
+                </div>
+                
+                <div class="scholarship-cards">
+                    <div class="scholarship-card">
+                        <h4>Tamil Nadu Merit Scholarship</h4>
+                        <p>For Tamil students with outstanding academic performance (above 8.5 CGPA). Covers up to 50% of tuition fees.</p>
+                        <button class="btn btn-primary btn-sm view-eligibility-btn" data-scholarship="TN Merit">View Eligibility</button>
+                        <button class="btn btn-success btn-sm apply-scholarship-btn" data-scholarship="TN Merit">Apply Now</button>
+                    </div>
+                    <div class="scholarship-card">
+                        <h4>TN Government Free Seat</h4>
+                        <p>For economically disadvantaged Tamil students. Full tuition waiver with specific eligibility criteria.</p>
+                        <button class="btn btn-primary btn-sm view-eligibility-btn" data-scholarship="TN Free Seat">View Eligibility</button>
+                        <button class="btn btn-success btn-sm apply-scholarship-btn" data-scholarship="TN Free Seat">Apply Now</button>
+                    </div>
+                    <div class="scholarship-card">
+                        <h4>Management Quota Scholarship</h4>
+                        <p>Special scholarship for management seat students from Tamil Nadu. Up to 25% fee concession.</p>
+                        <button class="btn btn-primary btn-sm view-eligibility-btn" data-scholarship="Management Quota">View Eligibility</button>
+                        <button class="btn btn-success btn-sm apply-scholarship-btn" data-scholarship="Management Quota">Apply Now</button>
+                    </div>
+                    <div class="scholarship-card">
+                        <h4>Sports Scholarship</h4>
+                        <p>For students who have represented the university in state/national level sports.</p>
+                        <button class="btn btn-primary btn-sm view-eligibility-btn" data-scholarship="Sports">View Eligibility</button>
+                        <button class="btn btn-success btn-sm apply-scholarship-btn" data-scholarship="Sports">Apply Now</button>
+                    </div>
+                    <div class="scholarship-card">
+                        <h4>Need-Based Scholarship</h4>
+                        <p>Financial assistance for students from economically weaker sections.</p>
+                        <button class="btn btn-primary btn-sm view-eligibility-btn" data-scholarship="Need-Based">View Eligibility</button>
+                        <button class="btn btn-success btn-sm apply-scholarship-btn" data-scholarship="Need-Based">Apply Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receipts Section -->
+            <div class="table-container" id="receipts-section" style="display: none;">
+                <div class="table-title"><i class="fas fa-receipt"></i> Payment Receipts</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Receipt No.</th>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                            <th>Download</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receipts-table-body">
+                        <!-- Receipts data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Education Loan Section -->
+            <div class="table-container" id="education-loan-section" style="display: none;">
+                <div class="table-title"><i class="fas fa-hand-holding-usd"></i> Education Loan Tracker</div>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <button class="btn btn-warning" id="applyLoanBtn">
+                        <i class="fas fa-hand-holding-usd"></i> Apply for Education Loan
+                    </button>
+                </div>
+                
+                <div id="loan-status-container">
+                    <!-- Loan status will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div class="table-container" id="profile-section" style="display: none;">
+                <div class="table-title"><i class="fas fa-user"></i> My Profile</div>
+                
+                <div class="profile-grid">
+                    <div class="profile-sidebar">
+                        <div class="profile-avatar">JS</div>
+                        <h3>John Smith</h3>
+                        <p>Student ID: DSU2024CS001</p>
+                        <div class="cultural-badge cultural-tamil" style="margin: 15px 0; display: inline-block;">
+                            <i class="fas fa-flag"></i> Tamil Cultural Identification
+                        </div>
+                        
+                        <div style="margin-top: 30px;">
+                            <h4 style="margin-bottom: 15px; color: var(--primary);">Quick Actions</h4>
+                            <button class="btn btn-primary btn-sm" id="updateProfileBtn">
+                                <i class="fas fa-edit"></i> Update Profile
+                            </button>
+                            <button class="btn btn-info btn-sm" id="changePasswordBtn" style="margin-top: 10px;">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="form-group">
+                            <label>Course & Department</label>
+                            <div class="form-control" style="background: #f8fafc;">B.Tech Computer Science - 3rd Year</div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Seat Type</label>
+                                <div class="form-control" style="background: #f8fafc;">Management Seat</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Admission Category</label>
+                                <div class="form-control" style="background: #f8fafc;">TN State Quota</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Email</label>
+                            <div class="form-control" style="background: #f8fafc;">john.smith@dsu.edu</div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <div class="form-control" style="background: #f8fafc;">+91 98765 43210</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <div class="form-control" style="background: #f8fafc;">15 May 2003</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Address</label>
+                            <div class="form-control" style="background: #f8fafc; height: auto; min-height: 80px;">123 College Road, Chennai, Tamil Nadu - 600001</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Pay Fee</h3>
+                <button class="close-btn" id="closePaymentModal">&times;</button>
+            </div>
+            <div id="payment-details">
+                <!-- Payment details will be populated by JavaScript -->
+            </div>
+            <div class="payment-methods" id="payment-methods">
+                <div class="payment-method" data-method="upi">
+                    <div class="payment-icon"><i class="fas fa-mobile-alt"></i></div>
+                    <div>UPI</div>
+                </div>
+                <div class="payment-method" data-method="googlepay">
+                    <div class="payment-icon"><i class="fab fa-google-pay"></i></div>
+                    <div>Google Pay</div>
+                </div>
+                <div class="payment-method" data-method="phonepay">
+                    <div class="payment-icon"><i class="fas fa-money-bill-wave"></i></div>
+                    <div>PhonePe</div>
+                </div>
+                <div class="payment-method" data-method="debit">
+                    <div class="payment-icon"><i class="fas fa-credit-card"></i></div>
+                    <div>Debit Card</div>
+                </div>
+                <div class="payment-method" data-method="credit">
+                    <div class="payment-icon"><i class="far fa-credit-card"></i></div>
+                    <div>Credit Card</div>
+                </div>
+                <div class="payment-method" data-method="netbanking">
+                    <div class="payment-icon"><i class="fas fa-university"></i></div>
+                    <div>Net Banking</div>
+                </div>
+            </div>
+            <div id="payment-form" style="display: none;">
+                <!-- Payment form will be populated by JavaScript -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-success" id="confirm-payment" style="display: none;">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Processing Modal -->
+    <div class="modal" id="paymentProcessingModal">
+        <div class="modal-content">
+            <div class="payment-processing">
+                <i class="fas fa-spinner fa-spin"></i>
+                <h3>Processing Payment</h3>
+                <p>Please wait while we process your payment. Do not close this window.</p>
+                <div class="progress-bar">
+                    <div class="progress" id="payment-progress" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Success Modal -->
+    <div class="modal" id="paymentSuccessModal">
+        <div class="modal-content">
+            <div class="payment-success">
+                <i class="fas fa-check-circle"></i>
+                <h3>Payment Successful!</h3>
+                <p>Your payment has been processed successfully. A receipt has been generated for your records.</p>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" id="download-receipt-btn"><i class="fas fa-download"></i> Download Receipt</button>
+                    <button class="btn btn-info" id="view-receipt-btn"><i class="fas fa-eye"></i> View Receipt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal" id="receiptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Payment Receipt</h3>
+                <button class="close-btn" id="closeReceiptModal">&times;</button>
+            </div>
+            <div id="receipt-content">
+                <!-- Receipt content will be populated by JavaScript -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-primary" id="download-receipt"><i class="fas fa-download"></i> Download Receipt</button>
+                <button class="btn btn-info" id="print-receipt"><i class="fas fa-print"></i> Print Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Application Modal -->
+    <div class="modal" id="loanModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Education Loan Application</h3>
+                <button class="close-btn" id="closeLoanModal">&times;</button>
+            </div>
+            <div class="tabs">
+                <div class="tab active" data-tab="apply">Apply for Loan</div>
+                <div class="tab" data-tab="status">Loan Status</div>
+            </div>
+            
+            <div class="tab-content active" id="apply-tab">
+                <form id="loanForm">
+                    <div class="form-group">
+                        <label for="loanBank">Select Bank</label>
+                        <select class="form-control" id="loanBank" required>
+                            <option value="">Select Bank</option>
+                            <option value="sbi">State Bank of India (SBI)</option>
+                            <option value="hdfc">HDFC Bank</option>
+                            <option value="axis">Axis Bank</option>
+                            <option value="icici">ICICI Bank</option>
+                            <option value="pnb">Punjab National Bank (PNB)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="loanAmount">Loan Amount Required (₹)</label>
+                        <input type="number" class="form-control" id="loanAmount" placeholder="Enter amount" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loanPurpose">Purpose of Loan</label>
+                        <select class="form-control" id="loanPurpose" required>
+                            <option value="">Select Purpose</option>
+                            <option value="tuition">Tuition Fee</option>
+                            <option value="hostel">Hostel Fee</option>
+                            <option value="both">Both Tuition & Hostel</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="loanDuration">Duration (in semesters)</label>
+                        <select class="form-control" id="loanDuration" required>
+                            <option value="">Select Duration</option>
+                            <option value="1">1 Semester</option>
+                            <option value="2">2 Semesters</option>
+                            <option value="3">3 Semesters</option>
+                            <option value="4">4 Semesters</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="incomeProof">Parent Income Proof</label>
+                        <input type="file" class="form-control" id="incomeProof" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loanReason">Reason for Loan Request</label>
+                        <textarea class="form-control" id="loanReason" rows="4" placeholder="Explain why you need this loan" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block">
+                        <i class="fas fa-paper-plane"></i> Submit Application
+                    </button>
+                </form>
+            </div>
+            
+            <div class="tab-content" id="status-tab">
+                <div class="loan-status status-pending">
+                    Your loan application is currently under Faculty Review
+                </div>
+                <div class="progress-tracker">
+                    <h4>Application Progress</h4>
+                    <div class="tracker-steps">
+                        <div class="tracker-step">
+                            <div class="step-icon completed">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="step-label">Application Submitted</div>
+                        </div>
+                        <div class="tracker-step">
+                            <div class="step-icon active">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="step-label active">Faculty Review</div>
+                        </div>
+                        <div class="tracker-step">
+                            <div class="step-icon">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="step-label">HOD Approval</div>
+                        </div>
+                        <div class="tracker-step">
+                            <div class="step-icon">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="step-label">Dean Approval</div>
+                        </div>
+                        <div class="tracker-step">
+                            <div class="step-icon">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="step-label">Finance Department</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Eligibility Modal -->
+    <div class="modal" id="eligibilityModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="eligibilityModalTitle">Scholarship Eligibility</h3>
+                <button class="close-btn" id="closeEligibilityModal">&times;</button>
+            </div>
+            <div class="eligibility-content" id="eligibilityContent">
+                <!-- Eligibility content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scholarship Application Modal -->
+    <div class="modal" id="scholarshipModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="scholarshipModalTitle">Scholarship Application</h3>
+                <button class="close-btn" id="closeScholarshipModal">&times;</button>
+            </div>
+            <div class="scholarship-form" id="scholarshipForm">
+                <!-- Scholarship form will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <button class="close-btn" id="closeNotificationPanel">&times;</button>
+        </div>
+        <div class="notification-body" id="notificationBody">
+            <!-- Notifications will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        <!-- Success message will be populated by JavaScript -->
+    </div>
+
+    <!-- Update Profile Modal -->
+    <div class="modal" id="updateProfileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Update Profile</h3>
+                <button class="close-btn" id="closeUpdateProfileModal">&times;</button>
+            </div>
+            <form id="updateProfileForm">
+                <div class="form-group">
+                    <label for="updateName">Full Name</label>
+                    <input type="text" class="form-control" id="updateName" value="John Smith" required>
+                </div>
+                <div class="form-group">
+                    <label for="updateEmail">Email</label>
+                    <input type="email" class="form-control" id="updateEmail" value="john.smith@dsu.edu" required>
+                </div>
+                <div class="form-group">
+                    <label for="updatePhone">Phone</label>
+                    <input type="text" class="form-control" id="updatePhone" value="+91 98765 43210" required>
+                </div>
+                <div class="form-group">
+                    <label for="updateAddress">Address</label>
+                    <textarea class="form-control" id="updateAddress" rows="3" required>123 College Road, Chennai, Tamil Nadu - 600001</textarea>
+                </div>
+                <button type="submit" class="btn btn-success btn-block">
+                    <i class="fas fa-save"></i> Update Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal" id="changePasswordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Change Password</h3>
+                <button class="close-btn" id="closeChangePasswordModal">&times;</button>
+            </div>
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" class="form-control" id="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" class="form-control" id="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input type="password" class="form-control" id="confirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-success btn-block">
+                    <i class="fas fa-key"></i> Change Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for the dashboard
+        const feeData = {
+            1: [
+                { type: "Tuition Fee", amount: 60000, dueDate: "2024-09-15", status: "paid" },
+                { type: "Hostel Fee", amount: 30000, dueDate: "2024-10-01", status: "paid" },
+                { type: "Examination Fee", amount: 5000, dueDate: "2024-11-15", status: "paid" },
+                { type: "Library Fee", amount: 3000, dueDate: "2024-09-15", status: "paid" },
+                { type: "Book Fee", amount: 4000, dueDate: "2024-09-15", status: "paid" },
+                { type: "Record Fee", amount: 1000, dueDate: "2024-09-15", status: "paid" },
+                { type: "Uniform Fee", amount: 2000, dueDate: "2024-09-15", status: "paid" },
+                { type: "Sports Fee", amount: 1500, dueDate: "2024-09-15", status: "paid" },
+                { type: "Cultural Fee", amount: 1000, dueDate: "2024-09-15", status: "paid" },
+                { type: "Insurance Fee", amount: 1500, dueDate: "2024-09-15", status: "paid" }
+            ],
+            2: [
+                { type: "Tuition Fee", amount: 60000, dueDate: "2025-01-15", status: "paid" },
+                { type: "Hostel Fee", amount: 30000, dueDate: "2025-02-01", status: "paid" },
+                { type: "Examination Fee", amount: 5000, dueDate: "2025-03-15", status: "paid" },
+                { type: "Library Fee", amount: 3000, dueDate: "2025-01-15", status: "paid" },
+                { type: "Book Fee", amount: 4000, dueDate: "2025-01-15", status: "paid" },
+                { type: "Record Fee", amount: 1000, dueDate: "2025-01-15", status: "paid" },
+                { type: "Uniform Fee", amount: 2000, dueDate: "2025-01-15", status: "paid" },
+                { type: "Sports Fee", amount: 1500, dueDate: "2025-01-15", status: "paid" },
+                { type: "Cultural Fee", amount: 1000, dueDate: "2025-01-15", status: "paid" },
+                { type: "Insurance Fee", amount: 1500, dueDate: "2025-01-15", status: "paid" }
+            ],
+            3: [
+                { type: "Tuition Fee", amount: 60000, dueDate: "2025-07-15", status: "paid" },
+                { type: "Hostel Fee", amount: 30000, dueDate: "2025-08-01", status: "paid" },
+                { type: "Examination Fee", amount: 5000, dueDate: "2025-09-15", status: "paid" },
+                { type: "Library Fee", amount: 3000, dueDate: "2025-07-15", status: "paid" },
+                { type: "Book Fee", amount: 4000, dueDate: "2025-07-15", status: "paid" },
+                { type: "Record Fee", amount: 1000, dueDate: "2025-07-15", status: "paid" },
+                { type: "Uniform Fee", amount: 2000, dueDate: "2025-07-15", status: "paid" },
+                { type: "Sports Fee", amount: 1500, dueDate: "2025-07-15", status: "paid" },
+                { type: "Cultural Fee", amount: 1000, dueDate: "2025-07-15", status: "paid" },
+                { type: "Insurance Fee", amount: 1500, dueDate: "2025-07-15", status: "paid" }
+            ],
+            4: [
+                { type: "Tuition Fee", amount: 60000, dueDate: "2024-12-15", status: "pending" },
+                { type: "Hostel Fee", amount: 30000, dueDate: "2025-01-01", status: "pending" },
+                { type: "Examination Fee", amount: 5000, dueDate: "2025-02-15", status: "pending" },
+                { type: "Library Fee", amount: 3000, dueDate: "2024-12-15", status: "pending" },
+                { type: "Book Fee", amount: 4000, dueDate: "2024-12-15", status: "pending" },
+                { type: "Record Fee", amount: 1000, dueDate: "2024-12-15", status: "pending" },
+                { type: "Uniform Fee", amount: 2000, dueDate: "2024-12-15", status: "pending" },
+                { type: "Sports Fee", amount: 1500, dueDate: "2024-12-15", status: "pending" },
+                { type: "Cultural Fee", amount: 1000, dueDate: "2024-12-15", status: "pending" },
+                { type: "Insurance Fee", amount: 1500, dueDate: "2024-12-15", status: "pending" }
+            ],
+            5: [
+                { type: "Tuition Fee", amount: 60000, dueDate: "2025-07-15", status: "unpaid" },
+                { type: "Hostel Fee", amount: 30000, dueDate: "2025-08-01", status: "unpaid" },
+                { type: "Examination Fee", amount: 5000, dueDate: "2025-09-15", status: "unpaid" },
+                { type: "Library Fee", amount: 3000, dueDate: "2025-07-15", status: "unpaid" },
+                { type: "Book Fee", amount: 4000, dueDate: "2025-07-15", status: "unpaid" },
+                { type: "Record Fee", amount: 1000, dueDate: "2025-07-15", status: "unpaid" },
+                { type: "Uniform Fee", amount: 2000, dueDate: "2025-07-15", status: "unpaid" },
+                { type: "Sports Fee", amount: 1500, dueDate: "2025-07-15", status: "unpaid" },
+                { type: "Cultural Fee", amount: 1000, dueDate: "2025-07-15", status: "unpaid" },
+                { type: "Insurance Fee", amount: 1500, dueDate: "2025-07-15", status: "unpaid" }
+            ],
+            6: [
+                { type: "Tuition Fee", amount: 60000, dueDate: "2026-01-15", status: "unpaid" },
+                { type: "Hostel Fee", amount: 30000, dueDate: "2026-02-01", status: "unpaid" },
+                { type: "Examination Fee", amount: 5000, dueDate: "2026-03-15", status: "unpaid" },
+                { type: "Library Fee", amount: 3000, dueDate: "2026-01-15", status: "unpaid" },
+                { type: "Book Fee", amount: 4000, dueDate: "2026-01-15", status: "unpaid" },
+                { type: "Record Fee", amount: 1000, dueDate: "2026-01-15", status: "unpaid" },
+                { type: "Uniform Fee", amount: 2000, dueDate: "2026-01-15", status: "unpaid" },
+                { type: "Sports Fee", amount: 1500, dueDate: "2026-01-15", status: "unpaid" },
+                { type: "Cultural Fee", amount: 1000, dueDate: "2026-01-15", status: "unpaid" },
+                { type: "Insurance Fee", amount: 1500, dueDate: "2026-01-15", status: "unpaid" }
+            ],
+            7: [
+                { type: "Tuition Fee", amount: 60000, dueDate: "2026-07-15", status: "unpaid" },
+                { type: "Hostel Fee", amount: 30000, dueDate: "2026-08-01", status: "unpaid" },
+                { type: "Examination Fee", amount: 5000, dueDate: "2026-09-15", status: "unpaid" },
+                { type: "Library Fee", amount: 3000, dueDate: "2026-07-15", status: "unpaid" },
+                { type: "Book Fee", amount: 4000, dueDate: "2026-07-15", status: "unpaid" },
+                { type: "Record Fee", amount: 1000, dueDate: "2026-07-15", status: "unpaid" },
+                { type: "Uniform Fee", amount: 2000, dueDate: "2026-07-15", status: "unpaid" },
+                { type: "Sports Fee", amount: 1500, dueDate: "2026-07-15", status: "unpaid" },
+                { type: "Cultural Fee", amount: 1000, dueDate: "2026-07-15", status: "unpaid" },
+                { type: "Insurance Fee", amount: 1500, dueDate: "2026-07-15", status: "unpaid" }
+            ],
+            8: [
+                { type: "Tuition Fee", amount: 60000, dueDate: "2027-01-15", status: "unpaid" },
+                { type: "Hostel Fee", amount: 30000, dueDate: "2027-02-01", status: "unpaid" },
+                { type: "Examination Fee", amount: 5000, dueDate: "2027-03-15", status: "unpaid" },
+                { type: "Library Fee", amount: 3000, dueDate: "2027-01-15", status: "unpaid" },
+                { type: "Book Fee", amount: 4000, dueDate: "2027-01-15", status: "unpaid" },
+                { type: "Record Fee", amount: 1000, dueDate: "2027-01-15", status: "unpaid" },
+                { type: "Uniform Fee", amount: 2000, dueDate: "2027-01-15", status: "unpaid" },
+                { type: "Sports Fee", amount: 1500, dueDate: "2027-01-15", status: "unpaid" },
+                { type: "Cultural Fee", amount: 1000, dueDate: "2027-01-15", status: "unpaid" },
+                { type: "Insurance Fee", amount: 1500, dueDate: "2027-01-15", status: "unpaid" }
+            ]
+        };
+
+        const paymentData = [
+            { date: "2024-09-10", id: "TXN-001234", description: "Tuition Fee - Semester 1", amount: 60000, status: "paid" },
+            { date: "2024-09-10", id: "TXN-001235", description: "Library Fee - Semester 1", amount: 3000, status: "paid" },
+            { date: "2024-09-10", id: "TXN-001236", description: "Book Fee - Semester 1", amount: 4000, status: "paid" },
+            { date: "2024-10-05", id: "TXN-001237", description: "Hostel Fee - Semester 1", amount: 30000, status: "paid" },
+            { date: "2024-10-05", id: "TXN-001238", description: "Examination Fee - Semester 1", amount: 5000, status: "paid" },
+            { date: "2025-01-12", id: "TXN-001239", description: "Tuition Fee - Semester 2", amount: 60000, status: "paid" },
+            { date: "2025-01-12", id: "TXN-001240", description: "Hostel Fee - Semester 2", amount: 30000, status: "paid" },
+            { date: "2025-07-10", id: "TXN-001241", description: "Tuition Fee - Semester 3", amount: 60000, status: "paid" },
+            { date: "2025-07-10", id: "TXN-001242", description: "Hostel Fee - Semester 3", amount: 30000, status: "paid" },
+            { date: "2024-12-10", id: "TXN-001243", description: "Tuition Fee - Semester 4", amount: 30000, status: "partial" },
+            { date: "2024-12-10", id: "TXN-001244", description: "Hostel Fee - Semester 4", amount: 15000, status: "partial" },
+            { date: "2025-01-01", id: "TXN-001245", description: "Library Fee - Semester 4", amount: 1500, status: "unpaid" },
+            { date: "2025-01-01", id: "TXN-001246", description: "Sports Fee - Semester 4", amount: 750, status: "unpaid" },
+            { date: "2025-01-10", id: "TXN-001247", description: "Cultural Fee - Semester 4", amount: 500, status: "cancelled" }
+        ];
+
+        const notifications = [
+            { title: "Fee Payment Reminder", message: "Your Semester 4 tuition fee is due on Dec 15, 2024", date: "2024-12-05", read: false },
+            { title: "Loan Application Update", message: "Your education loan application is under faculty review", date: "2024-11-20", read: false },
+            { title: "Payment Confirmation", message: "Your payment of ₹60,000 for Semester 3 has been confirmed", date: "2024-07-11", read: true },
+            { title: "Scholarship Opportunity", message: "New Tamil Nadu scholarship applications are now open", date: "2024-11-30", read: true },
+            { title: "Hostel Fee Due", message: "Last date to pay hostel fee for Semester 4 is Jan 1, 2025", date: "2024-12-20", read: false }
+        ];
+
+        // Department information
+        const departmentInfo = {
+            "Computer Science": {
+                head: "Dr. Rajesh Kumar",
+                email: "cs.hod@dsu.edu",
+                phone: "+91-80-1234-5670",
+                location: "Block A, 3rd Floor",
+                courses: ["B.Tech CS", "M.Tech CS", "PhD CS"],
+                facilities: ["Advanced Computing Lab", "AI Research Center", "Data Science Lab"]
+            }
+        };
+
+        // DOM elements
+        const dashboardCards = document.querySelectorAll('.dashboard-card');
+        const feeDetailsSection = document.getElementById('fee-details-section');
+        const paymentHistorySection = document.getElementById('payment-history-section');
+        const pendingFeesSection = document.getElementById('pending-fees-section');
+        const scholarshipSection = document.getElementById('scholarship-section');
+        const receiptsSection = document.getElementById('receipts-section');
+        const educationLoanSection = document.getElementById('education-loan-section');
+        const profileSection = document.getElementById('profile-section');
+        const feeTableBody = document.getElementById('fee-table-body');
+        const paymentTableBody = document.getElementById('payment-table-body');
+        const pendingTableBody = document.getElementById('pending-table-body');
+        const receiptsTableBody = document.getElementById('receipts-table-body');
+        const loanStatusContainer = document.getElementById('loan-status-container');
+        const notificationPanel = document.getElementById('notificationPanel');
+        const notificationBody = document.getElementById('notificationBody');
+        const notificationCount = document.getElementById('notificationCount');
+        const paymentModal = document.getElementById('paymentModal');
+        const receiptModal = document.getElementById('receiptModal');
+        const eligibilityModal = document.getElementById('eligibilityModal');
+        const scholarshipModal = document.getElementById('scholarshipModal');
+        const paymentProcessingModal = document.getElementById('paymentProcessingModal');
+        const paymentSuccessModal = document.getElementById('paymentSuccessModal');
+        const successMessage = document.getElementById('successMessage');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const updateProfileModal = document.getElementById('updateProfileModal');
+        const changePasswordModal = document.getElementById('changePasswordModal');
+        const departmentInfoContainer = document.getElementById('department-info');
+
+        // Current payment details
+        let currentPayment = null;
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up navigation
+            setupNavigation();
+            
+            // Load initial data
+            loadFeeData(1);
+            loadPaymentData('all');
+            loadPendingFees();
+            loadReceipts();
+            loadLoanStatus();
+            loadNotifications();
+            loadDepartmentInfo("Computer Science");
+            
+            // Set up modals
+            setupModals();
+            
+            // Set up filters
+            setupFilters();
+            
+            // Set up payment methods
+            setupPaymentMethods();
+            
+            // Set up event listeners for new buttons
+            setupEventListeners();
+            
+            // Set up logout button
+            setupLogoutButton();
+        });
+
+        // Set up logout button
+        function setupLogoutButton() {
+            logoutBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    // Redirect to login page (index.html)
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+        // Set up event listeners for new buttons
+        function setupEventListeners() {
+            // View Eligibility Button
+            document.getElementById('viewEligibilityBtn').addEventListener('click', function() {
+                showEligibilityModal("TN Merit");
+            });
+            
+            // Scholarship Eligibility Buttons
+            document.querySelectorAll('.view-eligibility-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const scholarship = this.getAttribute('data-scholarship');
+                    showEligibilityModal(scholarship);
+                });
+            });
+            
+            // Scholarship Apply Buttons
+            document.querySelectorAll('.apply-scholarship-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const scholarship = this.getAttribute('data-scholarship');
+                    showScholarshipForm(scholarship);
+                });
+            });
+            
+            // Profile Document Buttons
+            document.getElementById('updateProfileBtn').addEventListener('click', function() {
+                updateProfileModal.classList.add('active');
+            });
+            
+            document.getElementById('changePasswordBtn').addEventListener('click', function() {
+                changePasswordModal.classList.add('active');
+            });
+            
+            // Payment Success Modal Buttons
+            document.getElementById('download-receipt-btn').addEventListener('click', function() {
+                downloadReceipt(currentPayment.feeType, currentPayment.semester);
+                paymentSuccessModal.classList.remove('active');
+            });
+
+            document.getElementById('view-receipt-btn').addEventListener('click', function() {
+                paymentSuccessModal.classList.remove('active');
+                showReceipt(currentPayment.transactionId);
+            });
+
+            // Update Profile Form
+            document.getElementById('updateProfileForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showSuccessMessage('Your profile has been updated successfully!');
+                updateProfileModal.classList.remove('active');
+            });
+
+            // Change Password Form
+            document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (newPassword !== confirmPassword) {
+                    alert('New password and confirm password do not match!');
+                    return;
+                }
+                
+                showSuccessMessage('Your password has been changed successfully!');
+                changePasswordModal.classList.remove('active');
+            });
+
+            // Close Update Profile Modal
+            document.getElementById('closeUpdateProfileModal').addEventListener('click', function() {
+                updateProfileModal.classList.remove('active');
+            });
+
+            // Close Change Password Modal
+            document.getElementById('closeChangePasswordModal').addEventListener('click', function() {
+                changePasswordModal.classList.remove('active');
+            });
+        }
+
+        // Load department information
+        function loadDepartmentInfo(department) {
+            const info = departmentInfo[department];
+            
+            let content = `
+                <div class="department-cards">
+                    <div class="department-card">
+                        <h4>Department Head</h4>
+                        <p><strong>Name:</strong> ${info.head}</p>
+                        <p><strong>Email:</strong> ${info.email}</p>
+                        <p><strong>Phone:</strong> ${info.phone}</p>
+                    </div>
+                    <div class="department-card">
+                        <h4>Location & Contact</h4>
+                        <p><strong>Location:</strong> ${info.location}</p>
+                        <p><strong>Office Hours:</strong> Mon-Fri 9:00 AM - 5:00 PM</p>
+                    </div>
+                    <div class="department-card">
+                        <h4>Courses Offered</h4>
+                        <ul>
+                            ${info.courses.map(course => `<li>${course}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="department-card">
+                        <h4>Facilities</h4>
+                        <ul>
+                            ${info.facilities.map(facility => `<li>${facility}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            departmentInfoContainer.innerHTML = content;
+        }
+
+        // Show eligibility modal
+        function showEligibilityModal(scholarship) {
+            const data = eligibilityData[scholarship];
+            document.getElementById('eligibilityModalTitle').textContent = data.title;
+            
+            let content = `
+                <div class="eligibility-item">
+                    <h4>Eligibility Criteria</h4>
+                    <ul>
+                        ${data.criteria.map(criterion => `<li>${criterion}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="eligibility-item">
+                    <h4>Benefits</h4>
+                    <ul>
+                        ${data.benefits.map(benefit => `<li>${benefit}</li>`).join('')}
+                    </ul>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="showScholarshipForm('${scholarship}')">
+                        <i class="fas fa-paper-plane"></i> Apply Now
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('eligibilityContent').innerHTML = content;
+            eligibilityModal.classList.add('active');
+        }
+
+        // Show scholarship application form
+        function showScholarshipForm(scholarship) {
+            document.getElementById('scholarshipModalTitle').textContent = `${scholarship} Application`;
+            
+            let form = `
+                <form id="scholarshipApplicationForm">
+                    <div class="form-group">
+                        <label for="applicantName">Full Name</label>
+                        <input type="text" class="form-control" id="applicantName" value="John Smith" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="applicantId">Student ID</label>
+                        <input type="text" class="form-control" id="applicantId" value="DSU2024CS001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="applicantCourse">Course & Department</label>
+                        <input type="text" class="form-control" id="applicantCourse" value="B.Tech Computer Science" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="applicantCGPA">Current CGPA</label>
+                        <input type="number" step="0.01" class="form-control" id="applicantCGPA" placeholder="Enter your CGPA" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="familyIncome">Family Annual Income (₹)</label>
+                        <input type="number" class="form-control" id="familyIncome" placeholder="Enter family income" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="scholarshipReason">Why do you deserve this scholarship?</label>
+                        <textarea class="form-control" id="scholarshipReason" rows="4" placeholder="Explain why you should receive this scholarship" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="supportingDocs">Supporting Documents</label>
+                        <input type="file" class="form-control" id="supportingDocs" multiple required>
+                        <small class="text-muted">Upload income certificate, marksheets, and any other relevant documents</small>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block">
+                        <i class="fas fa-paper-plane"></i> Submit Application
+                    </button>
+                </form>
+            `;
+            
+            document.getElementById('scholarshipForm').innerHTML = form;
+            
+            // Add form submission handler
+            document.getElementById('scholarshipApplicationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showSuccessMessage(`Your ${scholarship} application has been submitted successfully! You will receive a confirmation email shortly.`);
+                scholarshipModal.classList.remove('active');
+            });
+            
+            scholarshipModal.classList.add('active');
+            eligibilityModal.classList.remove('active');
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            successMessage.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            successMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Navigation setup
+        function setupNavigation() {
+            // Sidebar navigation
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Show the corresponding section
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                });
+            });
+            
+            // Dashboard cards navigation
+            dashboardCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                    
+                    // Update active nav link
+                    document.querySelectorAll('.nav-links a').forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('data-section') === section) {
+                            link.classList.add('active');
+                        }
+                    });
+                });
+            });
+        }
+
+        // Show specific section
+        function showSection(section) {
+            // Hide all sections
+            const sections = [
+                document.getElementById('dashboard-section'),
+                feeDetailsSection,
+                paymentHistorySection,
+                pendingFeesSection,
+                scholarshipSection,
+                receiptsSection,
+                educationLoanSection,
+                profileSection
+            ];
+            
+            sections.forEach(sec => {
+                if (sec) sec.style.display = 'none';
+            });
+            
+            // Show the selected section
+            switch(section) {
+                case 'dashboard':
+                    document.getElementById('dashboard-section').style.display = 'block';
+                    break;
+                case 'fee-details':
+                    feeDetailsSection.style.display = 'block';
+                    break;
+                case 'payment-history':
+                    paymentHistorySection.style.display = 'block';
+                    break;
+                case 'pending-fees':
+                    pendingFeesSection.style.display = 'block';
+                    break;
+                case 'scholarship':
+                    scholarshipSection.style.display = 'block';
+                    break;
+                case 'receipts':
+                    receiptsSection.style.display = 'block';
+                    break;
+                case 'education-loan':
+                    educationLoanSection.style.display = 'block';
+                    break;
+                case 'profile':
+                    profileSection.style.display = 'block';
+                    break;
+            }
+        }
+
+        // Load fee data for a specific semester
+        function loadFeeData(semester) {
+            const fees = feeData[semester];
+            feeTableBody.innerHTML = '';
+            
+            fees.forEach(fee => {
+                const row = document.createElement('tr');
+                
+                // Determine status class and text
+                let statusClass, statusText;
+                switch(fee.status) {
+                    case 'paid':
+                        statusClass = 'status-paid';
+                        statusText = 'Paid';
+                        break;
+                    case 'pending':
+                        statusClass = 'status-pending';
+                        statusText = 'Pending';
+                        break;
+                    default:
+                        statusClass = 'status-overdue';
+                        statusText = 'Unpaid';
+                }
+                
+                row.innerHTML = `
+                    <td>${fee.type}</td>
+                    <td class="currency">₹${fee.amount.toLocaleString('en-IN')}</td>
+                    <td>${formatDate(fee.dueDate)}</td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                    <td>
+                        ${fee.status === 'paid' ? 
+                            '<button class="btn btn-primary btn-sm download-receipt-btn" data-fee-type="${fee.type}" data-semester="${semester}"><i class="fas fa-download"></i> Receipt</button>' : 
+                            '<button class="btn btn-warning btn-sm pay-now-btn" data-fee-type="${fee.type}" data-amount="${fee.amount}" data-semester="${semester}"><i class="fas fa-credit-card"></i> Pay Now</button>'
+                        }
+                    </td>
+                `;
+                
+                feeTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to pay now buttons
+            document.querySelectorAll('.pay-now-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const feeType = this.getAttribute('data-fee-type');
+                    const amount = this.getAttribute('data-amount');
+                    const semester = this.getAttribute('data-semester');
+                    
+                    openPaymentModal(feeType, amount, semester);
+                });
+            });
+            
+            // Add event listeners to download receipt buttons
+            document.querySelectorAll('.download-receipt-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const feeType = this.getAttribute('data-fee-type');
+                    const semester = this.getAttribute('data-semester');
+                    downloadReceipt(feeType, semester);
+                });
+            });
+            
+            // Update semester buttons
+            document.querySelectorAll('.semester-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.getAttribute('data-semester')) === semester) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Download receipt
+        function downloadReceipt(feeType, semester) {
+            showSuccessMessage(`Receipt for ${feeType} - Semester ${semester} download started.`);
+        }
+
+        // Open payment modal
+        function openPaymentModal(feeType, amount, semester) {
+            currentPayment = {
+                feeType: feeType,
+                amount: amount,
+                semester: semester,
+                transactionId: null
+            };
+            
+            document.getElementById('payment-details').innerHTML = `
+                <div style="text-align: center; padding: 20px; background: #f8fafc; border-radius: 10px; margin-bottom: 20px;">
+                    <h3>${feeType} - Semester ${semester}</h3>
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin: 10px 0;" class="currency">₹${parseInt(amount).toLocaleString('en-IN')}</div>
+                    <p>Due Date: ${formatDate(feeData[semester].find(f => f.type === feeType).dueDate)}</p>
+                </div>
+            `;
+            
+            // Reset payment form
+            document.getElementById('payment-form').style.display = 'none';
+            document.getElementById('confirm-payment').style.display = 'none';
+            
+            // Reset payment method selection
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('active');
+            });
+            
+            paymentModal.classList.add('active');
+        }
+
+        // Load payment data with filtering
+        function loadPaymentData(filter) {
+            let filteredData = paymentData;
+            
+            if (filter !== 'all') {
+                filteredData = paymentData.filter(payment => payment.status === filter);
+            }
+            
+            paymentTableBody.innerHTML = '';
+            
+            filteredData.forEach(payment => {
+                const row = document.createElement('tr');
+                
+                // Determine status class and text
+                let statusClass, statusText;
+                switch(payment.status) {
+                    case 'paid':
+                        statusClass = 'status-paid';
+                        statusText = 'Paid';
+                        break;
+                    case 'partial':
+                        statusClass = 'status-partial';
+                        statusText = 'Partial Paid';
+                        break;
+                    case 'unpaid':
+                        statusClass = 'status-pending';
+                        statusText = 'Unpaid';
+                        break;
+                    case 'cancelled':
+                        statusClass = 'status-cancelled';
+                        statusText = 'Cancelled';
+                        break;
+                }
+                
+                row.innerHTML = `
+                    <td>${formatDate(payment.date)}</td>
+                    <td>${payment.id}</td>
+                    <td>${payment.description}</td>
+                    <td class="currency">₹${payment.amount.toLocaleString('en-IN')}</td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                    <td>
+                        ${payment.status === 'paid' || payment.status === 'partial' ? 
+                            '<button class="btn btn-primary btn-sm view-receipt-btn" data-transaction-id="' + payment.id + '"><i class="fas fa-download"></i> Receipt</button>' : 
+                            '<button class="btn btn-warning btn-sm pay-now-btn" data-fee-type="' + payment.description.split(' - ')[0] + '" data-amount="' + payment.amount + '" data-semester="' + (payment.description.includes('Semester') ? payment.description.split('Semester ')[1] : '1') + '"><i class="fas fa-credit-card"></i> Pay Now</button>'
+                        }
+                    </td>
+                `;
+                
+                paymentTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to receipt buttons
+            document.querySelectorAll('.view-receipt-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const transactionId = this.getAttribute('data-transaction-id');
+                    showReceipt(transactionId);
+                });
+            });
+            
+            // Add event listeners to pay now buttons
+            document.querySelectorAll('.pay-now-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const feeType = this.getAttribute('data-fee-type');
+                    const amount = this.getAttribute('data-amount');
+                    const semester = this.getAttribute('data-semester');
+                    
+                    openPaymentModal(feeType, amount, semester);
+                });
+            });
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-filter') === filter) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Show receipt
+        function showReceipt(transactionId) {
+            const payment = paymentData.find(p => p.id === transactionId);
+            
+            document.getElementById('receipt-content').innerHTML = `
+                <div style="text-align: center; padding: 20px; border: 2px dashed #e5e7eb; border-radius: 10px; margin-bottom: 20px;">
+                    <h2 style="color: var(--primary); margin-bottom: 10px;">DSU University</h2>
+                    <p style="color: #6b7280; margin-bottom: 20px;">Payment Receipt</p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; margin: 20px 0;">
+                        <div>
+                            <strong>Receipt No:</strong> RCPT-${transactionId.split('-')[1]}
+                        </div>
+                        <div>
+                            <strong>Date:</strong> ${formatDate(payment.date)}
+                        </div>
+                        <div>
+                            <strong>Transaction ID:</strong> ${transactionId}
+                        </div>
+                        <div>
+                            <strong>Student ID:</strong> DSU2024CS001
+                        </div>
+                        <div>
+                            <strong>Student Name:</strong> John Smith
+                        </div>
+                        <div>
+                            <strong>Course:</strong> B.Tech Computer Science
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <h3 style="margin-bottom: 10px;">Payment Details</h3>
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb;">
+                            <span>Description:</span>
+                            <span>${payment.description}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb;">
+                            <span>Amount:</span>
+                            <span class="currency">₹${payment.amount.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb;">
+                            <span>Payment Method:</span>
+                            <span>UPI</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; font-weight: 700;">
+                            <span>Total Paid:</span>
+                            <span class="currency">₹${payment.amount.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; color: #6b7280; font-size: 0.9rem;">
+                        <p>This is a computer generated receipt. No signature required.</p>
+                    </div>
+                </div>
+            `;
+            
+            receiptModal.classList.add('active');
+        }
+
+        // Load pending fees
+        function loadPendingFees() {
+            // Get all unpaid fees from all semesters
+            const pendingFees = [];
+            
+            Object.keys(feeData).forEach(semester => {
+                feeData[semester].forEach(fee => {
+                    if (fee.status !== 'paid') {
+                        pendingFees.push({
+                            ...fee,
+                            semester: semester
+                        });
+                    }
+                });
+            });
+            
+            pendingTableBody.innerHTML = '';
+            
+            pendingFees.forEach(fee => {
+                const row = document.createElement('tr');
+                const dueDate = new Date(fee.dueDate);
+                const today = new Date();
+                const daysRemaining = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                
+                row.innerHTML = `
+                    <td>${fee.type}</td>
+                    <td>Semester ${fee.semester}</td>
+                    <td class="currency">₹${fee.amount.toLocaleString('en-IN')}</td>
+                    <td>${formatDate(fee.dueDate)}</td>
+                    <td>${daysRemaining > 0 ? `${daysRemaining} days` : '<span style="color:red">Overdue</span>'}</td>
+                    <td><button class="btn btn-warning btn-sm pay-now-btn" data-fee-type="${fee.type}" data-amount="${fee.amount}" data-semester="${fee.semester}"><i class="fas fa-credit-card"></i> Pay Now</button></td>
+                `;
+                
+                pendingTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to pay now buttons
+            document.querySelectorAll('.pay-now-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const feeType = this.getAttribute('data-fee-type');
+                    const amount = this.getAttribute('data-amount');
+                    const semester = this.getAttribute('data-semester');
+                    
+                    openPaymentModal(feeType, amount, semester);
+                });
+            });
+        }
+
+        // Load receipts
+        function loadReceipts() {
+            // Filter paid transactions
+            const receipts = paymentData.filter(payment => payment.status === 'paid' || payment.status === 'partial');
+            
+            receiptsTableBody.innerHTML = '';
+            
+            receipts.forEach((receipt, index) => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>RCPT-00${1000 + index}</td>
+                    <td>${formatDate(receipt.date)}</td>
+                    <td>${receipt.description}</td>
+                    <td class="currency">₹${receipt.amount.toLocaleString('en-IN')}</td>
+                    <td><button class="btn btn-primary btn-sm view-receipt-btn" data-transaction-id="${receipt.id}"><i class="fas fa-download"></i> Download</button></td>
+                `;
+                
+                receiptsTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to receipt buttons
+            document.querySelectorAll('.view-receipt-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const transactionId = this.getAttribute('data-transaction-id');
+                    showReceipt(transactionId);
+                });
+            });
+        }
+
+        // Load loan status
+        function loadLoanStatus() {
+            loanStatusContainer.innerHTML = `
+                <div class="loan-status status-pending">
+                    Your loan application is currently under Faculty Review
+                </div>
+                <div class="progress-tracker">
+                    <h4>Application Progress</h4>
+                    <div class="tracker-steps">
+                        <div class="tracker-step">
+                            <div class="step-icon completed">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="step-label">Application Submitted</div>
+                        </div>
+                        <div class="tracker-step">
+                            <div class="step-icon active">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="step-label active">Faculty Review</div>
+                        </div>
+                        <div class="tracker-step">
+                            <div class="step-icon">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="step-label">HOD Approval</div>
+                        </div>
+                        <div class="tracker-step">
+                            <div class="step-icon">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="step-label">Dean Approval</div>
+                        </div>
+                        <div class="tracker-step">
+                            <div class="step-icon">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="step-label">Finance Department</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load notifications
+        function loadNotifications() {
+            notificationBody.innerHTML = '';
+            
+            // Count unread notifications
+            const unreadCount = notifications.filter(n => !n.read).length;
+            notificationCount.textContent = unreadCount;
+            
+            notifications.forEach(notification => {
+                const item = document.createElement('div');
+                item.className = `notification-item ${notification.read ? '' : 'unread'}`;
+                
+                item.innerHTML = `
+                    <div class="notification-title">
+                        <i class="fas fa-bell"></i> ${notification.title}
+                    </div>
+                    <div class="notification-message">${notification.message}</div>
+                    <div class="notification-date">${formatDate(notification.date)}</div>
+                `;
+                
+                notificationBody.appendChild(item);
+            });
+        }
+
+        // Set up modals
+        function setupModals() {
+            // Loan Application Modal
+            document.getElementById('loanSection').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('loanModal').classList.add('active');
+            });
+
+            document.getElementById('applyLoanBtn').addEventListener('click', function() {
+                document.getElementById('loanModal').classList.add('active');
+            });
+
+            document.getElementById('closeLoanModal').addEventListener('click', function() {
+                document.getElementById('loanModal').classList.remove('active');
+            });
+
+            // Payment Modal
+            document.getElementById('closePaymentModal').addEventListener('click', function() {
+                paymentModal.classList.remove('active');
+            });
+
+            // Receipt Modal
+            document.getElementById('closeReceiptModal').addEventListener('click', function() {
+                receiptModal.classList.remove('active');
+            });
+
+            // Eligibility Modal
+            document.getElementById('closeEligibilityModal').addEventListener('click', function() {
+                eligibilityModal.classList.remove('active');
+            });
+
+            // Scholarship Modal
+            document.getElementById('closeScholarshipModal').addEventListener('click', function() {
+                scholarshipModal.classList.remove('active');
+            });
+
+            // Tab functionality
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs and contents
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+
+            // Loan form submission
+            document.getElementById('loanForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showSuccessMessage('Your loan application has been submitted successfully! You can track the status in the Loan Status tab.');
+                document.getElementById('loanModal').classList.remove('active');
+            });
+
+            // Notification panel
+            document.getElementById('notificationBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                notificationPanel.classList.toggle('active');
+            });
+
+            document.getElementById('notificationIcon').addEventListener('click', function(e) {
+                notificationPanel.classList.toggle('active');
+            });
+
+            document.getElementById('closeNotificationPanel').addEventListener('click', function() {
+                notificationPanel.classList.remove('active');
+            });
+
+            // Print receipt
+            document.getElementById('print-receipt').addEventListener('click', function() {
+                window.print();
+            });
+
+            // Download receipt
+            document.getElementById('download-receipt').addEventListener('click', function() {
+                showSuccessMessage('Receipt download started!');
+            });
+        }
+
+        // Set up filters
+        function setupFilters() {
+            // Semester selector
+            document.querySelectorAll('.semester-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const semester = parseInt(this.getAttribute('data-semester'));
+                    loadFeeData(semester);
+                });
+            });
+            
+            // Payment history filters
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    loadPaymentData(filter);
+                });
+            });
+        }
+
+        // Set up payment methods
+        function setupPaymentMethods() {
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', function() {
+                    // Remove active class from all methods
+                    document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+                    
+                    // Add active class to clicked method
+                    this.classList.add('active');
+                    
+                    // Show payment form
+                    const paymentMethod = this.getAttribute('data-method');
+                    showPaymentForm(paymentMethod);
+                });
+            });
+            
+            // Confirm payment
+            document.getElementById('confirm-payment').addEventListener('click', function() {
+                processPayment();
+            });
+        }
+
+        // Show payment form based on selected method
+        function showPaymentForm(method) {
+            let formHTML = '';
+            
+            switch(method) {
+                case 'upi':
+                    formHTML = `
+                        <div class="form-group">
+                            <label for="upiId">UPI ID</label>
+                            <input type="text" class="form-control" id="upiId" placeholder="yourname@upi" required>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" id="open-upi-app">
+                                <i class="fas fa-external-link-alt"></i> Open UPI App
+                            </button>
+                        </div>
+                    `;
+                    break;
+                case 'googlepay':
+                    formHTML = `
+                        <div style="text-align: center; padding: 20px;">
+                            <i class="fab fa-google-pay" style="font-size: 3rem; color: #4285F4;"></i>
+                            <p style="margin: 15px 0;">Complete payment using Google Pay</p>
+                            <div class="form-group">
+                                <label for="googlePayPhone">Phone Number</label>
+                                <input type="text" class="form-control" id="googlePayPhone" placeholder="Enter phone number linked to Google Pay" required>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" id="open-google-pay">
+                                <i class="fab fa-google-pay"></i> Open Google Pay
+                            </button>
+                        </div>
+                    `;
+                    break;
+                case 'phonepay':
+                    formHTML = `
+                        <div style="text-align: center; padding: 20px;">
+                            <i class="fas fa-money-bill-wave" style="font-size: 3rem; color: #5F2EEA;"></i>
+                            <p style="margin: 15px 0;">Complete payment using PhonePe</p>
+                            <div class="form-group">
+                                <label for="phonePePhone">Phone Number</label>
+                                <input type="text" class="form-control" id="phonePePhone" placeholder="Enter phone number linked to PhonePe" required>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" id="open-phonepe">
+                                <i class="fas fa-money-bill-wave"></i> Open PhonePe
+                            </button>
+                        </div>
+                    `;
+                    break;
+                case 'debit':
+                case 'credit':
+                    formHTML = `
+                        <div class="form-group">
+                            <label for="cardNumber">Card Number</label>
+                            <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456" required>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label for="expiryDate">Expiry Date</label>
+                                <input type="text" class="form-control" id="expiryDate" placeholder="MM/YY" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" class="form-control" id="cvv" placeholder="123" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="cardName">Name on Card</label>
+                            <input type="text" class="form-control" id="cardName" placeholder="John Smith" required>
+                        </div>
+                    `;
+                    break;
+                case 'netbanking':
+                    formHTML = `
+                        <div class="form-group">
+                            <label for="bankSelect">Select Bank</label>
+                            <select class="form-control" id="bankSelect" required>
+                                <option value="">Select your bank</option>
+                                <option value="sbi">State Bank of India</option>
+                                <option value="hdfc">HDFC Bank</option>
+                                <option value="icici">ICICI Bank</option>
+                                <option value="axis">Axis Bank</option>
+                                <option value="pnb">Punjab National Bank</option>
+                            </select>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" id="open-netbanking">
+                                <i class="fas fa-university"></i> Proceed to Net Banking
+                            </button>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            document.getElementById('payment-form').innerHTML = formHTML;
+            document.getElementById('payment-form').style.display = 'block';
+            document.getElementById('confirm-payment').style.display = 'block';
+            
+            // Add event listeners for payment app buttons
+            if (method === 'upi') {
+                document.getElementById('open-upi-app').addEventListener('click', function() {
+                    showSuccessMessage('Opening UPI app... Please complete the payment in the app.');
+                    setTimeout(() => {
+                        processPayment();
+                    }, 2000);
+                });
+            } else if (method === 'googlepay') {
+                document.getElementById('open-google-pay').addEventListener('click', function() {
+                    showSuccessMessage('Opening Google Pay... Please complete the payment in the app.');
+                    setTimeout(() => {
+                        processPayment();
+                    }, 2000);
+                });
+            } else if (method === 'phonepay') {
+                document.getElementById('open-phonepe').addEventListener('click', function() {
+                    showSuccessMessage('Opening PhonePe... Please complete the payment in the app.');
+                    setTimeout(() => {
+                        processPayment();
+                    }, 2000);
+                });
+            } else if (method === 'netbanking') {
+                document.getElementById('open-netbanking').addEventListener('click', function() {
+                    showSuccessMessage('Redirecting to net banking portal...');
+                    setTimeout(() => {
+                        processPayment();
+                    }, 2000);
+                });
+            }
+        }
+
+        // Process payment
+        function processPayment() {
+            // Close payment modal
+            paymentModal.classList.remove('active');
+            
+            // Show processing modal
+            paymentProcessingModal.classList.add('active');
+            
+            // Simulate payment processing with progress bar
+            let progress = 0;
+            const progressBar = document.getElementById('payment-progress');
+            const progressInterval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    
+                    // Generate transaction ID
+                    const transactionId = 'TXN-' + Math.floor(100000 + Math.random() * 900000);
+                    currentPayment.transactionId = transactionId;
+                    
+                    // Add to payment data
+                    paymentData.push({
+                        date: new Date().toISOString().split('T')[0],
+                        id: transactionId,
+                        description: `${currentPayment.feeType} - Semester ${currentPayment.semester}`,
+                        amount: parseInt(currentPayment.amount),
+                        status: "paid"
+                    });
+                    
+                    // Update fee data
+                    const semesterData = feeData[currentPayment.semester];
+                    const feeIndex = semesterData.findIndex(f => f.type === currentPayment.feeType);
+                    if (feeIndex !== -1) {
+                        semesterData[feeIndex].status = "paid";
+                    }
+                    
+                    // Close processing modal and show success
+                    setTimeout(() => {
+                        paymentProcessingModal.classList.remove('active');
+                        paymentSuccessModal.classList.add('active');
+                    }, 500);
+                }
+            }, 200);
+        }
+
+        // Utility function to format dates
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSU Finance & Accounts</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        :root {
+            --primary-blue: #1a237e;
+            --secondary-blue: #0d47a1;
+            --accent-yellow: #ffc107;
+            --dark-yellow: #ff8f00;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            --text-light: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.7);
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d47a1, #1a237e, #283593);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating Background Elements */
+        .floating-bg {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-yellow) 0%, rgba(255,193,7,0.1) 70%);
+            filter: blur(40px);
+            opacity: 0.1;
+            z-index: -1;
+            animation: float 20s infinite linear;
+        }
+
+        .floating-bg:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+
+        .floating-bg:nth-child(2) {
+            width: 400px;
+            height: 400px;
+            bottom: -200px;
+            right: -200px;
+            animation-delay: -5s;
+        }
+
+        .floating-bg:nth-child(3) {
+            width: 250px;
+            height: 250px;
+            top: 50%;
+            right: -100px;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            33% {
+                transform: translate(30px, -50px) rotate(120deg);
+            }
+            66% {
+                transform: translate(-20px, 20px) rotate(240deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .splash-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 3px solid var(--accent-yellow);
+            animation: pulse 2s infinite;
+        }
+
+        .splash-logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .splash-title {
+            color: var(--text-light);
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .splash-subtitle {
+            color: var(--accent-yellow);
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 40px;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-yellow);
+            border-radius: 2px;
+            transition: width 3s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Help Button */
+        .help-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--accent-yellow);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .help-btn:hover {
+            transform: scale(1.1);
+            background: var(--dark-yellow);
+        }
+
+        /* Help Modal */
+        .help-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .help-modal.active {
+            display: flex;
+        }
+
+        .help-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            color: var(--text-light);
+        }
+
+        .help-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .help-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-yellow);
+        }
+
+        .close-help {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-help:hover {
+            color: var(--accent-yellow);
+        }
+
+        .help-section {
+            margin-bottom: 20px;
+        }
+
+        .help-section h3 {
+            color: var(--accent-yellow);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .help-section p {
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .contact-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        /* Main App Container */
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 800px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .app-container.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            padding: 25px 20px 20px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            transform: translateZ(10px);
+        }
+
+        .app-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+        }
+
+        .logo-container {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 3px solid var(--accent-yellow);
+            transform: translateZ(20px);
+            transition: transform 0.5s;
+        }
+
+        .logo-container:hover {
+            transform: translateZ(20px) rotateY(15deg);
+        }
+
+        .logo-container img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .app-title {
+            color: var(--text-light);
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            transform: translateZ(15px);
+        }
+
+        .app-subtitle {
+            color: var(--accent-yellow);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transform: translateZ(10px);
+        }
+
+        .app-body {
+            padding: 25px;
+            height: calc(100% - 160px);
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            transform-style: preserve-3d;
+            transform: translateZ(5px);
+            transition: transform 0.3s;
+        }
+
+        .form-card:hover {
+            transform: translateZ(10px);
+        }
+
+        .form-title {
+            color: var(--text-light);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-yellow);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 10px rgba(255, 193, 7, 0.3);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-yellow), var(--dark-yellow));
+            color: #333;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        .btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            transform-style: preserve-3d;
+            transform: translateZ(5px);
+        }
+
+        .role-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateZ(10px) rotateY(5deg);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--accent-yellow);
+        }
+
+        .role-name {
+            display: block;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .option-icon {
+            font-size: 1.5rem;
+            color: var(--accent-yellow);
+            width: 30px;
+            text-align: center;
+        }
+
+        .option-name {
+            font-weight: 500;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .otp-inputs input {
+            width: 45px;
+            height: 45px;
+            text-align: center;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        .otp-inputs input:focus {
+            outline: none;
+            border-color: var(--accent-yellow);
+            box-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
+        }
+
+        .resend-otp {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .resend-otp a {
+            color: var(--accent-yellow);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .user-details {
+            color: var(--text-light);
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-id {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--accent-yellow);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--accent-yellow);
+            color: #333;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.5s;
+            z-index: 1000;
+            font-weight: 500;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Scrollbar Styling */
+        .options-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .options-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .options-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-yellow);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                width: 95%;
+                height: 95vh;
+            }
+            
+            .app-body {
+                padding: 20px;
+            }
+            
+            .roles-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-bg"></div>
+    <div class="floating-bg"></div>
+    <div class="floating-bg"></div>
+    
+    <!-- Help Button -->
+    <div class="help-btn" id="helpBtn">
+        <i class="fas fa-question"></i>
+    </div>
+    
+    <!-- Help Modal -->
+    <div class="help-modal" id="helpModal">
+        <div class="help-content">
+            <div class="help-header">
+                <h2 class="help-title">Help & Support</h2>
+                <button class="close-help" id="closeHelp">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="help-section">
+                <h3>Login Instructions</h3>
+                <p>• Use your DSU Email ID or Register Number to login</p>
+                <p>• Select your role after successful login</p>
+                <p>• Choose your school and department as required</p>
+                <p>• Finance Department requires OTP verification</p>
+            </div>
+            
+            <div class="help-section">
+                <h3>Role Information</h3>
+                <p>• <strong>Student:</strong> Access academic records and fee details</p>
+                <p>• <strong>Faculty:</strong> Manage teaching schedules and student records</p>
+                <p>• <strong>HOD:</strong> Department management and resources</p>
+                <p>• <strong>Finance:</strong> Financial management with OTP security</p>
+            </div>
+            
+            <div class="contact-info">
+                <h3>Technical Support</h3>
+                <p>Email: support@dsu.edu.in</p>
+                <p>Phone: +91-XXX-XXXX-XXX</p>
+                <p>Available: Mon-Fri, 9:00 AM - 6:00 PM</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-logo">
+            <!-- Accounts Logo -->
+            <i class="fas fa-file-invoice-dollar" style="font-size: 50px; color: #1a237e;"></i>
+        </div>
+        <h1 class="splash-title">DSU Finance & Accounts</h1>
+        <p class="splash-subtitle">Secure Login Portal</p>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loadingProgress"></div>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <div class="app-header">
+            <div class="logo-container">
+                <!-- Your Image -->
+                <img src="https://res.cloudinary.com/dgfh929jv/image/upload/v1757714838/ayya_logo_ad9i2j.jpg" alt="DSU Logo">
+            </div>
+            <h1 class="app-title">DSU Finance & Accounts</h1>
+            <p class="app-subtitle">Secure Login Portal</p>
+        </div>
+        
+        <div class="app-body">
+            <!-- Login Screen -->
+            <div class="screen active" id="loginScreen">
+                <div class="form-card">
+                    <h2 class="form-title">Login to Your Account</h2>
+                    <div class="form-group">
+                        <label class="form-label">DSU Email ID or Register Number</label>
+                        <input type="text" class="form-input" id="username" placeholder="Enter your DSU ID">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="password" placeholder="Enter your password">
+                    </div>
+                    <button class="btn" id="loginBtn">Login</button>
+                </div>
+            </div>
+            
+            <!-- Role Selection Screen -->
+            <div class="screen" id="roleScreen">
+                <button class="back-btn" id="backToLogin">
+                    <i class="fas fa-arrow-left"></i> Back to Login
+                </button>
+                <div class="form-card">
+                    <h2 class="form-title">Select Your Role</h2>
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-details">
+                            <div class="user-name" id="userName">User</div>
+                            <div class="user-id" id="userId">user@dsu.edu.in</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" id="loginProgress"></div>
+                    </div>
+                    <div class="roles-grid">
+                        <div class="role-card" data-role="student">
+                            <i class="fas fa-user-graduate role-icon"></i>
+                            <span class="role-name">Student</span>
+                        </div>
+                        <div class="role-card" data-role="faculty">
+                            <i class="fas fa-chalkboard-teacher role-icon"></i>
+                            <span class="role-name">Faculty</span>
+                        </div>
+                        <div class="role-card" data-role="hod">
+                            <i class="fas fa-user-tie role-icon"></i>
+                            <span class="role-name">HOD</span>
+                        </div>
+                        <div class="role-card" data-role="associate">
+                            <i class="fas fa-users role-icon"></i>
+                            <span class="role-name">Associate</span>
+                        </div>
+                        <div class="role-card" data-role="administrator">
+                            <i class="fas fa-user-cog role-icon"></i>
+                            <span class="role-name">Administrator</span>
+                        </div>
+                        <div class="role-card" data-role="dean">
+                            <i class="fas fa-user-shield role-icon"></i>
+                            <span class="role-name">Dean</span>
+                        </div>
+                        <div class="role-card" data-role="finance">
+                            <i class="fas fa-money-check-alt role-icon"></i>
+                            <span class="role-name">Finance Dept</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- School Selection Screen -->
+            <div class="screen" id="schoolScreen">
+                <button class="back-btn" id="backToRole">
+                    <i class="fas fa-arrow-left"></i> Back to Roles
+                </button>
+                <div class="form-card">
+                    <h2 class="form-title" id="schoolTitle">Select Your School</h2>
+                    <div class="options-grid" id="schoolOptions">
+                        <!-- Options will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Department Selection Screen -->
+            <div class="screen" id="deptScreen">
+                <button class="back-btn" id="backToSchool">
+                    <i class="fas fa-arrow-left"></i> Back to Schools
+                </button>
+                <div class="form-card">
+                    <h2 class="form-title" id="deptTitle">Select Your Department</h2>
+                    <div class="options-grid" id="deptOptions">
+                        <!-- Options will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Finance Login Screen -->
+            <div class="screen" id="financeScreen">
+                <button class="back-btn" id="backToRoleFromFinance">
+                    <i class="fas fa-arrow-left"></i> Back to Roles
+                </button>
+                <div class="form-card">
+                    <h2 class="form-title">Finance Department Login</h2>
+                    <div class="form-group">
+                        <label class="form-label">Personal Email</label>
+                        <input type="email" class="form-input" id="financeEmail" placeholder="Enter your personal email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="financePassword" placeholder="Enter your password">
+                    </div>
+                    <button class="btn" id="sendOtpBtn">Send OTP</button>
+                    
+                    <div class="form-group" id="otpSection" style="display: none; margin-top: 20px;">
+                        <label class="form-label">Enter OTP</label>
+                        <div class="otp-inputs">
+                            <input type="text" maxlength="1" class="otp-digit">
+                            <input type="text" maxlength="1" class="otp-digit">
+                            <input type="text" maxlength="1" class="otp-digit">
+                            <input type="text" maxlength="1" class="otp-digit">
+                            <input type="text" maxlength="1" class="otp-digit">
+                            <input type="text" maxlength="1" class="otp-digit">
+                        </div>
+                        <button class="btn" id="verifyOtpBtn" style="margin-top: 20px;">Verify OTP</button>
+                        <div class="resend-otp">
+                            <p>Didn't receive OTP? <a href="#" id="resendOtp">Resend OTP</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">OTP has been sent to your email</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Screen elements
+            const splashScreen = document.getElementById('splashScreen');
+            const appContainer = document.getElementById('appContainer');
+            const loginScreen = document.getElementById('loginScreen');
+            const roleScreen = document.getElementById('roleScreen');
+            const schoolScreen = document.getElementById('schoolScreen');
+            const deptScreen = document.getElementById('deptScreen');
+            const financeScreen = document.getElementById('financeScreen');
+            const notification = document.getElementById('notification');
+            const loadingProgress = document.getElementById('loadingProgress');
+            
+            // Help elements
+            const helpBtn = document.getElementById('helpBtn');
+            const helpModal = document.getElementById('helpModal');
+            const closeHelp = document.getElementById('closeHelp');
+            
+            // Buttons
+            const loginBtn = document.getElementById('loginBtn');
+            const backToLogin = document.getElementById('backToLogin');
+            const backToRole = document.getElementById('backToRole');
+            const backToSchool = document.getElementById('backToSchool');
+            const backToRoleFromFinance = document.getElementById('backToRoleFromFinance');
+            const sendOtpBtn = document.getElementById('sendOtpBtn');
+            const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+            const resendOtp = document.getElementById('resendOtp');
+            
+            // Other elements
+            const schoolTitle = document.getElementById('schoolTitle');
+            const schoolOptions = document.getElementById('schoolOptions');
+            const deptTitle = document.getElementById('deptTitle');
+            const deptOptions = document.getElementById('deptOptions');
+            const otpSection = document.getElementById('otpSection');
+            const userAvatar = document.getElementById('userAvatar');
+            const userName = document.getElementById('userName');
+            const userId = document.getElementById('userId');
+            const loginProgress = document.getElementById('loginProgress');
+            
+            // Dashboard file mapping
+            const dashboardFiles = {
+                'student': 'student.html',
+                'faculty': 'faculty.html',
+                'hod': 'hod.html',
+                'associate': 'associate.html',
+                'administrator': 'admin.html',
+                'dean': 'dean.html',
+                'finance': 'finance.html'
+            };
+            
+            // School and department data
+            const schoolData = {
+                student: {
+                    title: "Select Your School",
+                    schools: [
+                        { name: "School of Agriculture", icon: "fas fa-tractor", departments: [
+                            "Agronomy", "Horticulture", "Soil Science", "Plant Pathology", "Agricultural Economics"
+                        ]},
+                        { name: "School of Medicine", icon: "fas fa-stethoscope", departments: [
+                            "Anatomy", "Physiology", "Biochemistry", "Pharmacology", "Pathology", "Microbiology"
+                        ]},
+                        { name: "School of Pharmacy", icon: "fas fa-pills", departments: [
+                            "Pharmaceutics", "Pharmacology", "Pharmaceutical Chemistry", "Pharmacognosy", "Pharmacy Practice"
+                        ]},
+                        { name: "School of Physiotherapy", icon: "fas fa-hand-holding-heart", departments: [
+                            "Musculoskeletal Physiotherapy", "Neurological Physiotherapy", "Cardiorespiratory Physiotherapy", "Sports Physiotherapy"
+                        ]},
+                        { name: "School of Nursing", icon: "fas fa-user-nurse", departments: [
+                            "Medical Surgical Nursing", "Pediatric Nursing", "Psychiatric Nursing", "Community Health Nursing"
+                        ]},
+                        { name: "School of Science", icon: "fas fa-flask", departments: [
+                            "Physics", "Chemistry", "Mathematics", "Biotechnology", "Microbiology", "Computer Science"
+                        ]},
+                        { name: "School of Engineering", icon: "fas fa-cogs", departments: [
+                            "Computer Science & Engineering", "Electronics & Communication Engineering", 
+                            "Mechanical Engineering", "Civil Engineering", "Electrical Engineering",
+                            "Information Technology", "Artificial Intelligence & Machine Learning"
+                        ]},
+                        { name: "School of Law", icon: "fas fa-gavel", departments: [
+                            "Constitutional Law", "Criminal Law", "Corporate Law", "International Law", "Human Rights Law"
+                        ]}
+                    ]
+                },
+                faculty: {
+                    title: "Select Your School",
+                    schools: [
+                        { name: "School of Agriculture", icon: "fas fa-tractor", departments: [
+                            "Agronomy", "Horticulture", "Soil Science", "Plant Pathology", "Agricultural Economics"
+                        ]},
+                        { name: "School of Medicine", icon: "fas fa-stethoscope", departments: [
+                            "Anatomy", "Physiology", "Biochemistry", "Pharmacology", "Pathology", "Microbiology"
+                        ]},
+                        { name: "School of Pharmacy", icon: "fas fa-pills", departments: [
+                            "Pharmaceutics", "Pharmacology", "Pharmaceutical Chemistry", "Pharmacognosy", "Pharmacy Practice"
+                        ]},
+                        { name: "School of Physiotherapy", icon: "fas fa-hand-holding-heart", departments: [
+                            "Musculoskeletal Physiotherapy", "Neurological Physiotherapy", "Cardiorespiratory Physiotherapy", "Sports Physiotherapy"
+                        ]},
+                        { name: "School of Nursing", icon: "fas fa-user-nurse", departments: [
+                            "Medical Surgical Nursing", "Pediatric Nursing", "Psychiatric Nursing", "Community Health Nursing"
+                        ]},
+                        { name: "School of Science", icon: "fas fa-flask", departments: [
+                            "Physics", "Chemistry", "Mathematics", "Biotechnology", "Microbiology", "Computer Science"
+                        ]},
+                        { name: "School of Engineering", icon: "fas fa-cogs", departments: [
+                            "Computer Science & Engineering", "Electronics & Communication Engineering", 
+                            "Mechanical Engineering", "Civil Engineering", "Electrical Engineering",
+                            "Information Technology", "Artificial Intelligence & Machine Learning"
+                        ]},
+                        { name: "School of Law", icon: "fas fa-gavel", departments: [
+                            "Constitutional Law", "Criminal Law", "Corporate Law", "International Law", "Human Rights Law"
+                        ]}
+                    ]
+                },
+                hod: {
+                    title: "Select Your School",
+                    schools: [
+                        { name: "School of Agriculture", icon: "fas fa-tractor", departments: [
+                            "Agronomy", "Horticulture", "Soil Science", "Plant Pathology", "Agricultural Economics"
+                        ]},
+                        { name: "School of Medicine", icon: "fas fa-stethoscope", departments: [
+                            "Anatomy", "Physiology", "Biochemistry", "Pharmacology", "Pathology", "Microbiology"
+                        ]},
+                        { name: "School of Pharmacy", icon: "fas fa-pills", departments: [
+                            "Pharmaceutics", "Pharmacology", "Pharmaceutical Chemistry", "Pharmacognosy", "Pharmacy Practice"
+                        ]},
+                        { name: "School of Physiotherapy", icon: "fas fa-hand-holding-heart", departments: [
+                            "Musculoskeletal Physiotherapy", "Neurological Physiotherapy", "Cardiorespiratory Physiotherapy", "Sports Physiotherapy"
+                        ]},
+                        { name: "School of Nursing", icon: "fas fa-user-nurse", departments: [
+                            "Medical Surgical Nursing", "Pediatric Nursing", "Psychiatric Nursing", "Community Health Nursing"
+                        ]},
+                        { name: "School of Science", icon: "fas fa-flask", departments: [
+                            "Physics", "Chemistry", "Mathematics", "Biotechnology", "Microbiology", "Computer Science"
+                        ]},
+                        { name: "School of Engineering", icon: "fas fa-cogs", departments: [
+                            "Computer Science & Engineering", "Electronics & Communication Engineering", 
+                            "Mechanical Engineering", "Civil Engineering", "Electrical Engineering",
+                            "Information Technology", "Artificial Intelligence & Machine Learning"
+                        ]},
+                        { name: "School of Law", icon: "fas fa-gavel", departments: [
+                            "Constitutional Law", "Criminal Law", "Corporate Law", "International Law", "Human Rights Law"
+                        ]}
+                    ]
+                },
+                associate: {
+                    title: "Select Your School",
+                    schools: [
+                        { name: "School of Agriculture", icon: "fas fa-tractor", departments: [
+                            "Agronomy", "Horticulture", "Soil Science", "Plant Pathology", "Agricultural Economics"
+                        ]},
+                        { name: "School of Medicine", icon: "fas fa-stethoscope", departments: [
+                            "Anatomy", "Physiology", "Biochemistry", "Pharmacology", "Pathology", "Microbiology"
+                        ]},
+                        { name: "School of Pharmacy", icon: "fas fa-pills", departments: [
+                            "Pharmaceutics", "Pharmacology", "Pharmaceutical Chemistry", "Pharmacognosy", "Pharmacy Practice"
+                        ]},
+                        { name: "School of Physiotherapy", icon: "fas fa-hand-holding-heart", departments: [
+                            "Musculoskeletal Physiotherapy", "Neurological Physiotherapy", "Cardiorespiratory Physiotherapy", "Sports Physiotherapy"
+                        ]},
+                        { name: "School of Nursing", icon: "fas fa-user-nurse", departments: [
+                            "Medical Surgical Nursing", "Pediatric Nursing", "Psychiatric Nursing", "Community Health Nursing"
+                        ]},
+                        { name: "School of Science", icon: "fas fa-flask", departments: [
+                            "Physics", "Chemistry", "Mathematics", "Biotechnology", "Microbiology", "Computer Science"
+                        ]},
+                        { name: "School of Engineering", icon: "fas fa-cogs", departments: [
+                            "Computer Science & Engineering", "Electronics & Communication Engineering", 
+                            "Mechanical Engineering", "Civil Engineering", "Electrical Engineering",
+                            "Information Technology", "Artificial Intelligence & Machine Learning"
+                        ]},
+                        { name: "School of Law", icon: "fas fa-gavel", departments: [
+                            "Constitutional Law", "Criminal Law", "Corporate Law", "International Law", "Human Rights Law"
+                        ]}
+                    ]
+                },
+                dean: {
+                    title: "Select Your School",
+                    schools: [
+                        { name: "School of Agriculture", icon: "fas fa-tractor" },
+                        { name: "School of Medicine", icon: "fas fa-stethoscope" },
+                        { name: "School of Pharmacy", icon: "fas fa-pills" },
+                        { name: "School of Physiotherapy", icon: "fas fa-hand-holding-heart" },
+                        { name: "School of Nursing", icon: "fas fa-user-nurse" },
+                        { name: "School of Science", icon: "fas fa-flask" },
+                        { name: "School of Engineering", icon: "fas fa-cogs" },
+                        { name: "School of Law", icon: "fas fa-gavel" }
+                    ]
+                }
+            };
+            
+            // Current user data
+            let currentUser = {
+                username: "",
+                role: "",
+                school: "",
+                department: ""
+            };
+            
+            // Initialize the app with splash screen
+            function initApp() {
+                // Simulate app loading
+                setTimeout(() => {
+                    loadingProgress.style.width = '30%';
+                }, 300);
+                
+                setTimeout(() => {
+                    loadingProgress.style.width = '70%';
+                }, 1200);
+                
+                setTimeout(() => {
+                    loadingProgress.style.width = '100%';
+                }, 2000);
+                
+                // Show main app after splash
+                setTimeout(() => {
+                    splashScreen.style.opacity = '0';
+                    splashScreen.style.transform = 'scale(1.1)';
+                    
+                    setTimeout(() => {
+                        splashScreen.style.display = 'none';
+                        appContainer.classList.add('active');
+                    }, 800);
+                }, 2500);
+            }
+            
+            // Show notification
+            function showNotification(message) {
+                notification.textContent = message;
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Update progress bar
+            function updateProgress(percent) {
+                loginProgress.style.width = percent + '%';
+            }
+            
+            // Switch between screens
+            function showScreen(screen) {
+                loginScreen.classList.remove('active');
+                roleScreen.classList.remove('active');
+                schoolScreen.classList.remove('active');
+                deptScreen.classList.remove('active');
+                financeScreen.classList.remove('active');
+                
+                screen.classList.add('active');
+            }
+            
+            // Redirect to external dashboard file
+            function redirectToDashboard(role) {
+                const dashboardFile = dashboardFiles[role];
+                if (dashboardFile) {
+                    showNotification(`Redirecting to ${role} dashboard...`);
+                    // Redirect to the external dashboard file
+                    setTimeout(() => {
+                        window.location.href = dashboardFile;
+                    }, 1500);
+                }
+            }
+            
+            // Help functionality
+            helpBtn.addEventListener('click', function() {
+                helpModal.classList.add('active');
+            });
+            
+            closeHelp.addEventListener('click', function() {
+                helpModal.classList.remove('active');
+            });
+            
+            // Close help modal when clicking outside
+            helpModal.addEventListener('click', function(e) {
+                if (e.target === helpModal) {
+                    helpModal.classList.remove('active');
+                }
+            });
+            
+            // Main login button click
+            loginBtn.addEventListener('click', function() {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                if (username && password) {
+                    // Store user data
+                    currentUser.username = username;
+                    
+                    // Update user info display
+                    userAvatar.textContent = username.charAt(0).toUpperCase();
+                    userName.textContent = username.includes('@') ? username.split('@')[0] : username;
+                    userId.textContent = username.includes('@') ? username : username + '@dsu.edu.in';
+                    
+                    // Show role selection
+                    showScreen(roleScreen);
+                    updateProgress(33);
+                } else {
+                    showNotification('Please enter both username and password');
+                }
+            });
+            
+            // Back buttons
+            backToLogin.addEventListener('click', () => {
+                showScreen(loginScreen);
+                updateProgress(0);
+            });
+            backToRole.addEventListener('click', () => {
+                showScreen(roleScreen);
+                updateProgress(33);
+            });
+            backToSchool.addEventListener('click', () => {
+                showScreen(schoolScreen);
+                updateProgress(66);
+            });
+            backToRoleFromFinance.addEventListener('click', () => showScreen(roleScreen));
+            
+            // Role selection
+            document.querySelectorAll('.role-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const role = this.getAttribute('data-role');
+                    currentUser.role = role;
+                    
+                    if (role === 'finance') {
+                        showScreen(financeScreen);
+                        updateProgress(100);
+                    } else if (role === 'administrator') {
+                        // Administrator goes directly to dashboard
+                        redirectToDashboard(role);
+                    } else {
+                        if (schoolData[role]) {
+                            // Show school selection for Student, Faculty, HOD, Associate, Dean
+                            schoolTitle.textContent = schoolData[role].title;
+                            schoolOptions.innerHTML = '';
+                            
+                            schoolData[role].schools.forEach(school => {
+                                const optionCard = document.createElement('div');
+                                optionCard.className = 'option-card';
+                                optionCard.innerHTML = `
+                                    <div class="option-icon"><i class="${school.icon}"></i></div>
+                                    <div class="option-name">${school.name}</div>
+                                `;
+                                
+                                optionCard.addEventListener('click', function() {
+                                    currentUser.school = school.name;
+                                    
+                                    if (role === 'student' || role === 'faculty' || role === 'hod' || role === 'associate') {
+                                        // Show departments for Student, Faculty, HOD and Associate
+                                        deptTitle.textContent = `Select Department in ${school.name}`;
+                                        deptOptions.innerHTML = '';
+                                        
+                                        school.departments.forEach(dept => {
+                                            const deptCard = document.createElement('div');
+                                            deptCard.className = 'option-card';
+                                            deptCard.innerHTML = `
+                                                <div class="option-icon"><i class="fas fa-graduation-cap"></i></div>
+                                                <div class="option-name">${dept}</div>
+                                            `;
+                                            
+                                            deptCard.addEventListener('click', function() {
+                                                currentUser.department = dept;
+                                                redirectToDashboard(role);
+                                            });
+                                            
+                                            deptOptions.appendChild(deptCard);
+                                        });
+                                        
+                                        showScreen(deptScreen);
+                                        updateProgress(100);
+                                    } else {
+                                        // For Dean, go directly after school selection
+                                        redirectToDashboard(role);
+                                    }
+                                });
+                                
+                                schoolOptions.appendChild(optionCard);
+                            });
+                            
+                            showScreen(schoolScreen);
+                            updateProgress(66);
+                        } else {
+                            // For roles without additional options, redirect directly
+                            redirectToDashboard(role);
+                        }
+                    }
+                });
+            });
+            
+            // Send OTP for finance login
+            sendOtpBtn.addEventListener('click', function() {
+                const email = document.getElementById('financeEmail').value;
+                const password = document.getElementById('financePassword').value;
+                
+                if (email && password) {
+                    // Simulate OTP sending
+                    showNotification(`OTP has been sent to ${email}`);
+                    otpSection.style.display = 'block';
+                } else {
+                    showNotification('Please enter both email and password');
+                }
+            });
+            
+            // Verify OTP
+            verifyOtpBtn.addEventListener('click', function() {
+                // In a real application, you would verify the OTP with the server
+                // For this demo, we'll redirect to the finance dashboard
+                redirectToDashboard('finance');
+            });
+            
+            // Resend OTP
+            resendOtp.addEventListener('click', function(e) {
+                e.preventDefault();
+                showNotification('OTP has been resent to your email');
+            });
+            
+            // OTP input auto-focus
+            document.querySelectorAll('.otp-digit').forEach((input, index, inputs) => {
+                input.addEventListener('input', function() {
+                    if (this.value.length === 1 && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+                
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value.length === 0 && index > 0) {
+                        inputs[index - 1].focus();
+                    }
+                });
+            });
+            
+            // Initialize the app
+            initApp();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,3132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSU - Dean Accounts & Finance Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #0d2563;
+            --accent: #d4af37;
+            --accent-light: #f4e4a9;
+            --background: linear-gradient(135deg, #f0f4ff 0%, #e6ecff 100%);
+            --card-bg: #ffffff;
+            --sidebar-bg: #0d2563;
+            --header-bg: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --shadow: 0 6px 15px rgba(13, 37, 99, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(212, 175, 55, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, rgba(13, 37, 99, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--sidebar-bg) 0%, #0a1a4f 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 100;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        .logo-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow:
+                0 10px 20px rgba(0, 0, 0, 0.2),
+                inset 0 -5px 10px rgba(0, 0, 0, 0.1),
+                inset 0 5px 10px rgba(255, 255, 255, 0.3);
+            position: relative;
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .logo-circle:hover {
+            transform: scale(1.05);
+            box-shadow:
+                0 15px 30px rgba(0, 0, 0, 0.3),
+                inset 0 -5px 10px rgba(0, 0, 0, 0.1),
+                inset 0 5px 10px rgba(255, 255, 255, 0.4);
+        }
+
+        .logo-circle img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .university-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .university-location {
+            font-size: 12px;
+            color: var(--accent-light);
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .university-motto {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu a::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: var(--transition);
+        }
+
+        .sidebar-menu a:hover::before {
+            left: 100%;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.2) 0%, transparent 100%);
+            color: white;
+            border-left: 4px solid var(--accent);
+            padding-left: 21px;
+        }
+
+        .sidebar-menu i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            transition: var(--transition);
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--header-bg) 0%, #f8faff 100%);
+            padding: 18px 35px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            border-bottom: 1px solid rgba(13, 37, 99, 0.1);
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+
+        .header-title i {
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-role {
+            margin-right: 15px;
+            font-weight: 500;
+            color: var(--text-light);
+            background: rgba(13, 37, 99, 0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--accent) 0%, #b8941f 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: var(--transition);
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .welcome-section {
+            margin-bottom: 35px;
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Cards Container */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            transition: var(--transition);
+            border-top: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(13, 37, 99, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .card-footer {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .positive {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .negative {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 35px;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .table-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-title i {
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px 18px;
+            text-align: left;
+            border-bottom: 1px solid rgba(13, 37, 99, 0.1);
+        }
+
+        th {
+            background: rgba(13, 37, 99, 0.05);
+            color: var(--primary);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: rgba(13, 37, 99, 0.03);
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #856404;
+        }
+
+        .status-approved {
+            background: rgba(40, 167, 69, 0.2);
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: rgba(220, 53, 69, 0.2);
+            color: #721c24;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #0a1a4f 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(13, 37, 99, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0a1a4f 0%, #08143d 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(13, 37, 99, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #1e7e34 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #1e7e34 0%, #155724 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #bd2130 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #bd2130 0%, #721c24 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(13, 37, 99, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        /* Financial Overview Section */
+        .financial-overview {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .overview-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .overview-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--primary) 100%);
+        }
+
+        .overview-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .overview-title i {
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        .financial-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(13, 37, 99, 0.1);
+        }
+
+        .financial-item:last-child {
+            border-bottom: none;
+        }
+
+        .financial-label {
+            color: var(--text-light);
+        }
+
+        .financial-value {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Charts Section */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+        }
+
+        .chart-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .chart-title i {
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        .chart-container {
+            height: 320px;
+            position: relative;
+        }
+
+        /* Notifications */
+        .notifications-container {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 35px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(13, 37, 99, 0.1);
+            transition: var(--transition);
+        }
+
+        .notification-item:hover {
+            background: rgba(13, 37, 99, 0.03);
+            border-radius: 8px;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 18px;
+            flex-shrink: 0;
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--accent);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification-info {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .notification-message {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Settings Form */
+        .settings-form {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f8faff 100%);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 35px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 18px;
+            border: 1px solid rgba(13, 37, 99, 0.2);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 37, 99, 0.1);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(90deg, var(--primary) 0%, #0a1a4f 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            margin-top: 35px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></svg>');
+            opacity: 0.3;
+        }
+
+        .footer-motto {
+            font-style: italic;
+            margin-bottom: 10px;
+            color: var(--accent-light);
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-text {
+            font-size: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--primary);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        /* Section Styles */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            margin-right: 20px;
+            cursor: pointer;
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Notification Panel */
+        .notification-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .notification-panel.active {
+            display: block;
+        }
+
+        .notification-panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(13, 37, 99, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .notification-panel-title {
+            font-weight: 600;
+        }
+
+        .notification-panel-body {
+            padding: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar .menu-text {
+                display: none;
+            }
+
+            .sidebar-header .university-name,
+            .sidebar-header .university-location,
+            .sidebar-header .university-motto {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 18px;
+            }
+
+            .sidebar-menu i {
+                margin-right: 0;
+            }
+
+            .financial-overview,
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .notification-panel {
+                width: 300px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Dashboard -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-circle">
+                        <img src="https://res.cloudinary.com/dgfh929jv/image/upload/v1757714838/ayya_logo_ad9i2j.jpg"
+                            alt="DSU Logo">
+                    </div>
+                </div>
+                <div class="university-name">Dhanalakshmi Srinivasan University</div>
+                <div class="university-location">Trichy, Tamil Nadu</div>
+                <div class="university-motto">Excellence Through Discipline and Dedication</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="#" class="menu-link active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i>
+                        <span class="menu-text">Dashboard</span></a></li>
+                <li><a href="#" class="menu-link" data-section="financial-reports"><i
+                            class="fas fa-file-invoice-dollar"></i> <span class="menu-text">Financial Reports</span></a>
+                </li>
+                <li><a href="#" class="menu-link" data-section="salary-details"><i class="fas fa-money-check"></i>
+                        <span class="menu-text">Salary Details</span></a></li>
+                <li><a href="#" class="menu-link" data-section="department-expenses"><i class="fas fa-receipt"></i>
+                        <span class="menu-text">Department Expenses</span></a></li>
+                <li><a href="#" class="menu-link" data-section="approvals"><i class="fas fa-check-circle"></i> <span
+                            class="menu-text">Approvals</span></a></li>
+                <li><a href="#" class="menu-link" data-section="analytics"><i class="fas fa-chart-line"></i> <span
+                            class="menu-text">Analytics</span></a></li>
+                <li><a href="#" class="menu-link" data-section="settings"><i class="fas fa-cog"></i> <span
+                            class="menu-text">Settings</span></a></li>
+                <li><a href="index.html" id="logout-btn"><i class="fas fa-sign-out-alt"></i> <span
+                            class="menu-text">Logout</span></a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div>
+                    <button class="mobile-menu-btn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <span class="header-title"><i class="fas fa-tachometer-alt"></i> <span id="header-title">Dean
+                            Dashboard</span></span>
+                </div>
+
+                <div class="user-info">
+                    <div class="notification-bell" id="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">5</span>
+                    </div>
+                    <span class="user-role">Dean</span>
+                    <div class="user-avatar">D</div>
+                </div>
+            </div>
+
+            <!-- Notification Panel -->
+            <div class="notification-panel" id="notification-panel">
+                <div class="notification-panel-header">
+                    <div class="notification-panel-title">Notifications</div>
+                    <button class="btn btn-sm btn-outline" id="mark-all-read"
+                        style="color: white; border-color: white;">
+                        <i class="fas fa-check-double"></i> Mark all as read
+                    </button>
+                </div>
+                <div class="notification-panel-body">
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">Large Expense Request</div>
+                            <div class="notification-message">A request for ₹5,00,000 from Engineering Department needs
+                                your attention.</div>
+                            <div class="notification-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">Upcoming Audit</div>
+                            <div class="notification-message">Internal audit scheduled for next week. Please ensure all
+                                records are updated.</div>
+                            <div class="notification-time">1 day ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">Fee Collection Target</div>
+                            <div class="notification-message">Fee collection for this month is 15% below target. Review
+                                required.</div>
+                            <div class="notification-time">2 days ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">New Student Enrollment</div>
+                            <div class="notification-message">450 new students enrolled this week across all
+                                departments.</div>
+                            <div class="notification-time">3 days ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="notification-info">
+                            <div class="notification-title">Salary Disbursement</div>
+                            <div class="notification-message">Monthly salary disbursement completed for all staff.</div>
+                            <div class="notification-time">4 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="section active">
+                    <!-- Welcome Section -->
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Welcome, Dean</h1>
+                        <p class="welcome-subtitle">Here's an overview of your financial operations at Dhanalakshmi
+                            Srinivasan University</p>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Total Students Enrolled</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #0d2563 0%, #0a1a4f 100%);">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">12,458</div>
+                            <div class="card-footer">
+                                <span class="positive">+3.2%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Total Fees Collected</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹4.82 Cr</div>
+                            <div class="card-footer">
+                                <span class="positive">+5.7%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Total Pending Fees</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹62.5 L</div>
+                            <div class="card-footer">
+                                <span class="negative">-2.1%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Current Month Expenses</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹1.24 Cr</div>
+                            <div class="card-footer">
+                                <span class="positive">+1.8%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Budget Utilization</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">78.3%</div>
+                            <div class="card-footer">
+                                <span class="positive">+4.2%</span> from last month
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Overview -->
+                    <div class="financial-overview">
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-money-check-alt"></i> Income Overview</h3>
+                            <div class="financial-item">
+                                <span class="financial-label">Tuition Fees</span>
+                                <span class="financial-value">₹3.45 Cr</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Hostel Fees</span>
+                                <span class="financial-value">₹85.2 L</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Examination Fees</span>
+                                <span class="financial-value">₹32.7 L</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Other Income</span>
+                                <span class="financial-value">₹19.3 L</span>
+                            </div>
+                            <div class="financial-item"
+                                style="border-top: 1px solid rgba(13, 37, 99, 0.1); margin-top: 10px; padding-top: 15px; font-weight: 700;">
+                                <span class="financial-label">Total Income</span>
+                                <span class="financial-value">₹4.82 Cr</span>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-file-invoice-dollar"></i> Expense Breakdown</h3>
+                            <div class="financial-item">
+                                <span class="financial-label">Faculty Salaries</span>
+                                <span class="financial-value">₹58.2 L</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Staff Salaries</span>
+                                <span class="financial-value">₹24.7 L</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Infrastructure</span>
+                                <span class="financial-value">₹18.5 L</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Administrative</span>
+                                <span class="financial-value">₹12.9 L</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Other Expenses</span>
+                                <span class="financial-value">₹9.7 L</span>
+                            </div>
+                            <div class="financial-item"
+                                style="border-top: 1px solid rgba(13, 37, 99, 0.1); margin-top: 10px; padding-top: 15px; font-weight: 700;">
+                                <span class="financial-label">Total Expenses</span>
+                                <span class="financial-value">₹1.24 Cr</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Approval System -->
+                    <div class="table-container">
+                        <h3 class="table-title"><i class="fas fa-check-circle"></i> Pending Approvals</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Department</th>
+                                    <th>Amount</th>
+                                    <th>Purpose</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>REQ-001</td>
+                                    <td>Computer Science</td>
+                                    <td>₹2,50,000</td>
+                                    <td>Lab Equipment Upgrade</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i>
+                                            Approve</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-002</td>
+                                    <td>Mechanical</td>
+                                    <td>₹1,75,000</td>
+                                    <td>Workshop Tools</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i>
+                                            Approve</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-003</td>
+                                    <td>Library</td>
+                                    <td>₹85,000</td>
+                                    <td>New Books Purchase</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i>
+                                            Approve</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div class="notifications-container">
+                        <h3 class="table-title"><i class="fas fa-bell"></i> Recent Notifications</h3>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="notification-info">
+                                <div class="notification-title">Large Expense Request</div>
+                                <div class="notification-message">A request for ₹5,00,000 from Engineering Department
+                                    needs your attention.</div>
+                                <div class="notification-time">2 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div class="notification-info">
+                                <div class="notification-title">Upcoming Audit</div>
+                                <div class="notification-message">Internal audit scheduled for next week. Please ensure
+                                    all records are updated.</div>
+                                <div class="notification-time">1 day ago</div>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="notification-info">
+                                <div class="notification-title">Fee Collection Target</div>
+                                <div class="notification-message">Fee collection for this month is 15% below target.
+                                    Review required.</div>
+                                <div class="notification-time">2 days ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Reports Section -->
+                <div id="financial-reports" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Financial Reports</h1>
+                        <p class="welcome-subtitle">Generate and view comprehensive financial reports</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 class="table-title"><i class="fas fa-file-alt"></i> Financial Reports</h3>
+                            <button class="btn btn-primary" id="generate-report-btn"><i class="fas fa-plus"></i>
+                                Generate New Report</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Report ID</th>
+                                    <th>Report Type</th>
+                                    <th>Period</th>
+                                    <th>Generated On</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>FR-2023-001</td>
+                                    <td>Annual Financial Statement</td>
+                                    <td>FY 2022-23</td>
+                                    <td>15 Apr 2023</td>
+                                    <td><span class="status status-approved">Approved</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-report-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="pdf"><i
+                                                class="fas fa-download"></i> PDF</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn"
+                                            data-format="excel"><i class="fas fa-download"></i> Excel</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>FR-2023-002</td>
+                                    <td>Quarterly Budget Report</td>
+                                    <td>Q1 2023-24</td>
+                                    <td>10 Jul 2023</td>
+                                    <td><span class="status status-approved">Approved</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-report-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="pdf"><i
+                                                class="fas fa-download"></i> PDF</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn"
+                                            data-format="excel"><i class="fas fa-download"></i> Excel</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>FR-2023-003</td>
+                                    <td>Fee Collection Report</td>
+                                    <td>Aug 2023</td>
+                                    <td>5 Sep 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-report-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="pdf"><i
+                                                class="fas fa-download"></i> PDF</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn"
+                                            data-format="excel"><i class="fas fa-download"></i> Excel</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>FR-2023-004</td>
+                                    <td>Expense Analysis</td>
+                                    <td>Jul-Sep 2023</td>
+                                    <td>10 Oct 2023</td>
+                                    <td><span class="status status-approved">Approved</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-report-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn" data-format="pdf"><i
+                                                class="fas fa-download"></i> PDF</button>
+                                        <button class="btn btn-primary btn-sm download-report-btn"
+                                            data-format="excel"><i class="fas fa-download"></i> Excel</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="financial-overview">
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-filter"></i> Generate New Report</h3>
+                            <div class="form-group">
+                                <label for="report-type">Report Type</label>
+                                <select id="report-type">
+                                    <option value="">Select Report Type</option>
+                                    <option value="financial-statement">Financial Statement</option>
+                                    <option value="budget-report">Budget Report</option>
+                                    <option value="fee-collection">Fee Collection Report</option>
+                                    <option value="expense-analysis">Expense Analysis</option>
+                                    <option value="audit-report">Audit Report</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="report-period">Report Period</label>
+                                <select id="report-period">
+                                    <option value="">Select Period</option>
+                                    <option value="monthly">Monthly</option>
+                                    <option value="quarterly">Quarterly</option>
+                                    <option value="half-yearly">Half-Yearly</option>
+                                    <option value="annual">Annual</option>
+                                    <option value="custom">Custom Period</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="report-format">Format</label>
+                                <select id="report-format">
+                                    <option value="pdf">PDF</option>
+                                    <option value="excel">Excel</option>
+                                    <option value="csv">CSV</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" id="generate-report-now-btn"><i
+                                    class="fas fa-file-export"></i> Generate Report</button>
+                        </div>
+
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-chart-pie"></i> Report Statistics</h3>
+                            <div class="financial-item">
+                                <span class="financial-label">Total Reports Generated</span>
+                                <span class="financial-value">47</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">This Month</span>
+                                <span class="financial-value">5</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Pending Approval</span>
+                                <span class="financial-value">3</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Most Popular Type</span>
+                                <span class="financial-value">Budget Report</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Average Generation Time</span>
+                                <span class="financial-value">2.3 min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Salary Details Section -->
+                <div id="salary-details" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Salary Details</h1>
+                        <p class="welcome-subtitle">Manage and monitor salary disbursements across all departments</p>
+                    </div>
+
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Total Monthly Salary</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #0d2563 0%, #0a1a4f 100%);">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹82.9 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+5.2%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Faculty Salary</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹58.2 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+4.7%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Staff Salary</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹24.7 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+3.1%</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Pending Salary</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹2.3 L</div>
+                            <div class="card-footer">
+                                <span class="negative">+0.5%</span> from last month
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 class="table-title"><i class="fas fa-money-check"></i> Salary Details by Department</h3>
+                            <button class="btn btn-primary" id="download-salary-details"><i class="fas fa-download"></i>
+                                Export Data</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Faculty Count</th>
+                                    <th>Staff Count</th>
+                                    <th>Total Salary</th>
+                                    <th>Avg. Faculty Salary</th>
+                                    <th>Avg. Staff Salary</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Computer Science</td>
+                                    <td>42</td>
+                                    <td>18</td>
+                                    <td>₹12.5 L</td>
+                                    <td>₹85,000</td>
+                                    <td>₹32,000</td>
+                                    <td><span class="status status-approved">Paid</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-salary-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-slip-btn"><i
+                                                class="fas fa-download"></i> Slip</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Mechanical Engineering</td>
+                                    <td>38</td>
+                                    <td>15</td>
+                                    <td>₹10.8 L</td>
+                                    <td>₹82,000</td>
+                                    <td>₹30,500</td>
+                                    <td><span class="status status-approved">Paid</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-salary-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-slip-btn"><i
+                                                class="fas fa-download"></i> Slip</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Physics</td>
+                                    <td>28</td>
+                                    <td>12</td>
+                                    <td>₹7.2 L</td>
+                                    <td>₹78,000</td>
+                                    <td>₹28,000</td>
+                                    <td><span class="status status-approved">Paid</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-salary-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-slip-btn"><i
+                                                class="fas fa-download"></i> Slip</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Chemistry</td>
+                                    <td>32</td>
+                                    <td>14</td>
+                                    <td>₹8.5 L</td>
+                                    <td>₹80,000</td>
+                                    <td>₹29,500</td>
+                                    <td><span class="status status-approved">Paid</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-salary-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-slip-btn"><i
+                                                class="fas fa-download"></i> Slip</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Business Administration</td>
+                                    <td>35</td>
+                                    <td>16</td>
+                                    <td>₹9.8 L</td>
+                                    <td>₹83,000</td>
+                                    <td>₹31,000</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm view-salary-btn"><i
+                                                class="fas fa-eye"></i> View</button>
+                                        <button class="btn btn-primary btn-sm download-slip-btn"><i
+                                                class="fas fa-download"></i> Slip</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="financial-overview">
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-calculator"></i> Salary Statistics</h3>
+                            <div class="financial-item">
+                                <span class="financial-label">Total Employees</span>
+                                <span class="financial-value">485</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Faculty Members</span>
+                                <span class="financial-value">342</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Staff Members</span>
+                                <span class="financial-value">143</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Highest Paid Department</span>
+                                <span class="financial-value">Computer Science</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Salary Growth Rate</span>
+                                <span class="financial-value">4.8%</span>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-file-invoice-dollar"></i> Generate Salary Report
+                            </h3>
+                            <div class="form-group">
+                                <label for="salary-department">Department</label>
+                                <select id="salary-department">
+                                    <option value="">All Departments</option>
+                                    <option value="cs">Computer Science</option>
+                                    <option value="mech">Mechanical Engineering</option>
+                                    <option value="physics">Physics</option>
+                                    <option value="chemistry">Chemistry</option>
+                                    <option value="business">Business Administration</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="salary-month">Month</label>
+                                <select id="salary-month">
+                                    <option value="october">October 2023</option>
+                                    <option value="september">September 2023</option>
+                                    <option value="august">August 2023</option>
+                                    <option value="july">July 2023</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="salary-format">Format</label>
+                                <select id="salary-format">
+                                    <option value="pdf">PDF</option>
+                                    <option value="excel">Excel</option>
+                                    <option value="csv">CSV</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" id="generate-salary-report-btn"><i
+                                    class="fas fa-file-export"></i> Generate Salary Report</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Expenses Section -->
+                <div id="department-expenses" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Department Expenses</h1>
+                        <p class="welcome-subtitle">Monitor and analyze expenses across all departments</p>
+                    </div>
+
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Engineering Department</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #0d2563 0%, #0a1a4f 100%);">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹42.7 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+7.3%</span> from last quarter
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Science Department</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-flask"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹28.9 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+3.1%</span> from last quarter
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Management Department</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹19.3 L</div>
+                            <div class="card-footer">
+                                <span class="negative">-1.2%</span> from last quarter
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Arts Department</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);">
+                                    <i class="fas fa-palette"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">₹14.2 L</div>
+                            <div class="card-footer">
+                                <span class="positive">+2.5%</span> from last quarter
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 class="table-title"><i class="fas fa-receipt"></i> Department Expense Details</h3>
+                            <button class="btn btn-primary" id="download-dept-expenses"><i class="fas fa-download"></i>
+                                Export Data</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Budget Allocated</th>
+                                    <th>Expenses</th>
+                                    <th>Remaining</th>
+                                    <th>Utilization %</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Computer Science</td>
+                                    <td>₹65,00,000</td>
+                                    <td>₹52,70,000</td>
+                                    <td>₹12,30,000</td>
+                                    <td>81.1%</td>
+                                    <td><span class="status status-approved">On Track</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mechanical Engineering</td>
+                                    <td>₹58,00,000</td>
+                                    <td>₹47,20,000</td>
+                                    <td>₹10,80,000</td>
+                                    <td>81.4%</td>
+                                    <td><span class="status status-approved">On Track</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Physics</td>
+                                    <td>₹32,00,000</td>
+                                    <td>₹28,90,000</td>
+                                    <td>₹3,10,000</td>
+                                    <td>90.3%</td>
+                                    <td><span class="status status-pending">Review Needed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Chemistry</td>
+                                    <td>₹35,00,000</td>
+                                    <td>₹26,40,000</td>
+                                    <td>₹8,60,000</td>
+                                    <td>75.4%</td>
+                                    <td><span class="status status-approved">On Track</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Business Administration</td>
+                                    <td>₹42,00,000</td>
+                                    <td>₹33,10,000</td>
+                                    <td>₹8,90,000</td>
+                                    <td>78.8%</td>
+                                    <td><span class="status status-approved">On Track</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3 class="chart-title">Department Budget vs Expenses</h3>
+                            <div class="chart-container">
+                                <canvas id="deptBudgetChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3 class="chart-title">Expense Distribution</h3>
+                            <div class="chart-container">
+                                <canvas id="expenseDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approvals Section -->
+                <div id="approvals" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Approval Workflow</h1>
+                        <p class="welcome-subtitle">Manage and process all pending approval requests</p>
+                    </div>
+
+                    <div class="cards-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Pending Approvals</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">12</div>
+                            <div class="card-footer">
+                                <span class="negative">+2</span> from yesterday
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Approved This Month</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">47</div>
+                            <div class="card-footer">
+                                <span class="positive">+8</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Rejected This Month</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);">
+                                    <i class="fas fa-times-circle"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">5</div>
+                            <div class="card-footer">
+                                <span class="negative">-3</span> from last month
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Avg. Processing Time</div>
+                                <div class="card-icon"
+                                    style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">
+                                    <i class="fas fa-hourglass-half"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">2.3 days</div>
+                            <div class="card-footer">
+                                <span class="positive">-0.7 days</span> improvement
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 class="table-title"><i class="fas fa-tasks"></i> Approval Requests</h3>
+                            <button class="btn btn-primary" id="download-approvals"><i class="fas fa-download"></i>
+                                Export Data</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Department</th>
+                                    <th>Requested By</th>
+                                    <th>Amount</th>
+                                    <th>Purpose</th>
+                                    <th>Submitted On</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>REQ-2023-045</td>
+                                    <td>Computer Science</td>
+                                    <td>Dr. Sharma</td>
+                                    <td>₹2,50,000</td>
+                                    <td>Lab Equipment Upgrade</td>
+                                    <td>15 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i>
+                                            Approve</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                        <button class="btn btn-outline btn-sm"><i class="fas fa-eye"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-2023-046</td>
+                                    <td>Mechanical</td>
+                                    <td>Prof. Kumar</td>
+                                    <td>₹1,75,000</td>
+                                    <td>Workshop Tools</td>
+                                    <td>16 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i>
+                                            Approve</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                        <button class="btn btn-outline btn-sm"><i class="fas fa-eye"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-2023-047</td>
+                                    <td>Library</td>
+                                    <td>Dr. Patel</td>
+                                    <td>₹85,000</td>
+                                    <td>New Books Purchase</td>
+                                    <td>17 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i>
+                                            Approve</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                        <button class="btn btn-outline btn-sm"><i class="fas fa-eye"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-2023-048</td>
+                                    <td>Administration</td>
+                                    <td>Mr. Joshi</td>
+                                    <td>₹3,20,000</td>
+                                    <td>Office Furniture</td>
+                                    <td>18 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i>
+                                            Approve</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                        <button class="btn btn-outline btn-sm"><i class="fas fa-eye"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>REQ-2023-049</td>
+                                    <td>Physics</td>
+                                    <td>Dr. Gupta</td>
+                                    <td>₹1,20,000</td>
+                                    <td>Research Equipment</td>
+                                    <td>19 Oct 2023</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i>
+                                            Approve</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i>
+                                            Reject</button>
+                                        <button class="btn btn-outline btn-sm"><i class="fas fa-eye"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="financial-overview">
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-chart-bar"></i> Approval Statistics</h3>
+                            <div class="financial-item">
+                                <span class="financial-label">Total Requests This Month</span>
+                                <span class="financial-value">64</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Approval Rate</span>
+                                <span class="financial-value">73.4%</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Avg. Request Amount</span>
+                                <span class="financial-value">₹1,82,000</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Highest Request</span>
+                                <span class="financial-value">₹5,50,000</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Department with Most Requests</span>
+                                <span class="financial-value">Engineering</span>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-cog"></i> Approval Settings</h3>
+                            <div class="form-group">
+                                <label for="auto-approval">Auto-approval Limit</label>
+                                <input type="text" id="auto-approval" value="₹50,000">
+                            </div>
+                            <div class="form-group">
+                                <label for="approval-workflow">Approval Workflow</label>
+                                <select id="approval-workflow">
+                                    <option value="single">Single Level (Dean Only)</option>
+                                    <option value="dual" selected>Dual Level (HOD + Dean)</option>
+                                    <option value="committee">Committee Approval</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="notification-pref">Notification Preferences</label>
+                                <select id="notification-pref">
+                                    <option value="all">All Notifications</option>
+                                    <option value="important" selected>Important Only</option>
+                                    <option value="none">No Notifications</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> Save
+                                Settings</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div id="analytics" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">Financial Analytics</h1>
+                        <p class="welcome-subtitle">Deep insights into university financial performance</p>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3 class="chart-title">Income vs Expenses Trend</h3>
+                            <div class="chart-container">
+                                <canvas id="incomeExpenseTrendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3 class="chart-title">Fee Collection Progress</h3>
+                            <div class="chart-container">
+                                <canvas id="feeCollectionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="financial-overview">
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-tachometer-alt"></i> Key Performance Indicators
+                            </h3>
+                            <div class="financial-item">
+                                <span class="financial-label">Financial Health Score</span>
+                                <span class="financial-value">8.2/10</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Budget Adherence</span>
+                                <span class="financial-value">94.7%</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Cost per Student</span>
+                                <span class="financial-value">₹68,400</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Revenue Growth</span>
+                                <span class="financial-value">12.3%</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Operating Margin</span>
+                                <span class="financial-value">24.8%</span>
+                            </div>
+                        </div>
+
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-chart-line"></i> Financial Forecast</h3>
+                            <div class="financial-item">
+                                <span class="financial-label">Next Quarter Revenue</span>
+                                <span class="financial-value">₹5.12 Cr</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Expected Expenses</span>
+                                <span class="financial-value">₹3.87 Cr</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Projected Surplus</span>
+                                <span class="financial-value">₹1.25 Cr</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Risk Level</span>
+                                <span class="financial-value">Low</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="financial-label">Recommendation</span>
+                                <span class="financial-value">Increase Infrastructure Budget</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 class="table-title"><i class="fas fa-table"></i> Comparative Analysis</h3>
+                            <button class="btn btn-primary" id="download-analytics"><i class="fas fa-download"></i>
+                                Export Data</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>Current Year</th>
+                                    <th>Previous Year</th>
+                                    <th>% Change</th>
+                                    <th>Industry Average</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Student Enrollment</td>
+                                    <td>12,458</td>
+                                    <td>11,320</td>
+                                    <td><span class="positive">+10.1%</span></td>
+                                    <td>8.5%</td>
+                                    <td><span class="status status-approved">Above Average</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Fee Collection Rate</td>
+                                    <td>94.2%</td>
+                                    <td>92.7%</td>
+                                    <td><span class="positive">+1.6%</span></td>
+                                    <td>91.3%</td>
+                                    <td><span class="status status-approved">Above Average</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Operating Cost Ratio</td>
+                                    <td>68.4%</td>
+                                    <td>71.2%</td>
+                                    <td><span class="positive">-3.9%</span></td>
+                                    <td>72.1%</td>
+                                    <td><span class="status status-approved">Efficient</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Faculty-Student Ratio</td>
+                                    <td>1:18</td>
+                                    <td>1:20</td>
+                                    <td><span class="positive">+10.0%</span></td>
+                                    <td>1:22</td>
+                                    <td><span class="status status-approved">Better</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Infrastructure Spend</td>
+                                    <td>12.3%</td>
+                                    <td>10.8%</td>
+                                    <td><span class="positive">+13.9%</span></td>
+                                    <td>11.5%</td>
+                                    <td><span class="status status-approved">Adequate</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings" class="section">
+                    <div class="welcome-section">
+                        <h1 class="welcome-title">System Settings</h1>
+                        <p class="welcome-subtitle">Configure your dashboard preferences and system settings</p>
+                    </div>
+
+                    <div class="financial-overview">
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-user-cog"></i> Profile Settings</h3>
+                            <div class="form-group">
+                                <label for="full-name">Full Name</label>
+                                <input type="text" id="full-name" value="Dr. Rajesh Kumar">
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" value="dean.accounts@dsu.edu.in">
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="text" id="phone" value="+91 98765 43210">
+                            </div>
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <input type="text" id="department" value="Accounts & Finance" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="designation">Designation</label>
+                                <input type="text" id="designation" value="Dean" disabled>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> Update
+                                Profile</button>
+                        </div>
+
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-bell"></i> Notification Preferences</h3>
+                            <div class="form-group"
+                                style="display: flex; align-items: center; justify-content: space-between;">
+                                <label for="email-notifications" style="margin-bottom: 0;">Email Notifications</label>
+                                <input type="checkbox" id="email-notifications" checked>
+                            </div>
+                            <div class="form-group"
+                                style="display: flex; align-items: center; justify-content: space-between;">
+                                <label for="sms-notifications" style="margin-bottom: 0;">SMS Notifications</label>
+                                <input type="checkbox" id="sms-notifications">
+                            </div>
+                            <div class="form-group"
+                                style="display: flex; align-items: center; justify-content: space-between;">
+                                <label for="approval-alerts" style="margin-bottom: 0;">Approval Alerts</label>
+                                <input type="checkbox" id="approval-alerts" checked>
+                            </div>
+                            <div class="form-group"
+                                style="display: flex; align-items: center; justify-content: space-between;">
+                                <label for="report-alerts" style="margin-bottom: 0;">Report Generation Alerts</label>
+                                <input type="checkbox" id="report-alerts" checked>
+                            </div>
+                            <div class="form-group"
+                                style="display: flex; align-items: center; justify-content: space-between;">
+                                <label for="budget-alerts" style="margin-bottom: 0;">Budget Limit Alerts</label>
+                                <input type="checkbox" id="budget-alerts" checked>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> Save
+                                Preferences</button>
+                        </div>
+                    </div>
+
+                    <div class="financial-overview">
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-shield-alt"></i> Security Settings</h3>
+                            <div class="form-group">
+                                <label for="current-password">Current Password</label>
+                                <input type="password" id="current-password">
+                            </div>
+                            <div class="form-group">
+                                <label for="new-password">New Password</label>
+                                <input type="password" id="new-password">
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-password">Confirm New Password</label>
+                                <input type="password" id="confirm-password">
+                            </div>
+                            <div class="form-group"
+                                style="display: flex; align-items: center; justify-content: space-between;">
+                                <label for="two-factor" style="margin-bottom: 0;">Two-Factor Authentication</label>
+                                <input type="checkbox" id="two-factor">
+                            </div>
+                            <div class="form-group"
+                                style="display: flex; align-items: center; justify-content: space-between;">
+                                <label for="session-timeout" style="margin-bottom: 0;">Auto Logout after 30 min</label>
+                                <input type="checkbox" id="session-timeout" checked>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;"><i class="fas fa-key"></i> Update
+                                Password</button>
+                        </div>
+
+                        <div class="overview-card">
+                            <h3 class="overview-title"><i class="fas fa-palette"></i> Display Preferences</h3>
+                            <div class="form-group">
+                                <label for="theme">Theme</label>
+                                <select id="theme">
+                                    <option value="light">Light Theme</option>
+                                    <option value="dark">Dark Theme</option>
+                                    <option value="auto">Auto (System Default)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="language">Language</label>
+                                <select id="language">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="ta">Tamil</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="date-format">Date Format</label>
+                                <select id="date-format">
+                                    <option value="dd/mm/yyyy">DD/MM/YYYY</option>
+                                    <option value="mm/dd/yyyy">MM/DD/YYYY</option>
+                                    <option value="yyyy-mm-dd">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="currency">Currency</label>
+                                <select id="currency">
+                                    <option value="inr">Indian Rupee (₹)</option>
+                                    <option value="usd">US Dollar ($)</option>
+                                    <option value="eur">Euro (€)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="records-per-page">Records Per Page</label>
+                                <select id="records-per-page">
+                                    <option value="10">10</option>
+                                    <option value="25" selected>25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> Save
+                                Preferences</button>
+                        </div>
+                    </div>
+
+                    <div class="overview-card">
+                        <h3 class="overview-title"><i class="fas fa-database"></i> Data Management</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <button class="btn btn-outline" id="export-all-data"><i class="fas fa-download"></i> Export
+                                All Data</button>
+                            <button class="btn btn-outline" id="generate-backup"><i class="fas fa-file-export"></i>
+                                Generate Backup</button>
+                            <button class="btn btn-outline" id="clear-cache"><i class="fas fa-trash-alt"></i> Clear
+                                Cache</button>
+                            <button class="btn btn-outline" id="refresh-data"><i class="fas fa-sync-alt"></i> Refresh
+                                Data</button>
+                        </div>
+                        <div
+                            style="margin-top: 20px; padding: 15px; background-color: rgba(255, 193, 7, 0.1); border-radius: 5px;">
+                            <h4 style="color: #856404; margin-bottom: 10px;"><i class="fas fa-exclamation-triangle"></i>
+                                Danger Zone</h4>
+                            <p style="color: #856404; font-size: 14px; margin-bottom: 15px;">These actions are
+                                irreversible. Please proceed with caution.</p>
+                            <button class="btn btn-danger"><i class="fas fa-trash"></i> Delete My Account</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p class="footer-motto">Excellence Through Discipline and Dedication</p>
+                <p class="footer-text">Developed under the guidance of the Dean, Accounts & Finance Department —
+                    Dhanalakshmi Srinivasan University, Trichy.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const sidebar = document.querySelector('.sidebar');
+        const menuLinks = document.querySelectorAll('.menu-link');
+        const sections = document.querySelectorAll('.section');
+        const headerTitle = document.getElementById('header-title');
+        const approveButtons = document.querySelectorAll('.approve-btn');
+        const rejectButtons = document.querySelectorAll('.reject-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const downloadReportButtons = document.querySelectorAll('.download-report-btn');
+        const generateReportBtn = document.getElementById('generate-report-now-btn');
+        const viewReportButtons = document.querySelectorAll('.view-report-btn');
+        const downloadDeptExpensesBtn = document.getElementById('download-dept-expenses');
+        const downloadApprovalsBtn = document.getElementById('download-approvals');
+        const downloadAnalyticsBtn = document.getElementById('download-analytics');
+        const exportAllDataBtn = document.getElementById('export-all-data');
+        const generateBackupBtn = document.getElementById('generate-backup');
+        const clearCacheBtn = document.getElementById('clear-cache');
+        const refreshDataBtn = document.getElementById('refresh-data');
+        const notificationBell = document.getElementById('notification-bell');
+        const notificationPanel = document.getElementById('notification-panel');
+        const markAllReadBtn = document.getElementById('mark-all-read');
+        const downloadSalaryDetailsBtn = document.getElementById('download-salary-details');
+        const viewSalaryButtons = document.querySelectorAll('.view-salary-btn');
+        const downloadSlipButtons = document.querySelectorAll('.download-slip-btn');
+        const generateSalaryReportBtn = document.getElementById('generate-salary-report-btn');
+
+        // Mobile Menu Toggle
+        mobileMenuBtn.addEventListener('click', function () {
+            sidebar.classList.toggle('active');
+        });
+
+        // Menu Navigation
+        menuLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                // Don't prevent default for logout link
+                if (this.getAttribute('id') !== 'logout-btn') {
+                    e.preventDefault();
+
+                    // Remove active class from all links
+                    menuLinks.forEach(l => l.classList.remove('active'));
+
+                    // Add active class to clicked link
+                    this.classList.add('active');
+
+                    // Hide all sections
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    // Show the selected section
+                    const sectionId = this.getAttribute('data-section');
+                    document.getElementById(sectionId).classList.add('active');
+
+                    // Update header title
+                    const menuText = this.querySelector('.menu-text').textContent;
+                    headerTitle.textContent = menuText;
+                }
+            });
+        });
+
+        // Notification Panel Toggle
+        notificationBell.addEventListener('click', function () {
+            notificationPanel.classList.toggle('active');
+        });
+
+        // Mark All Notifications as Read
+        markAllReadBtn.addEventListener('click', function () {
+            const notificationBadge = document.querySelector('.notification-badge');
+            notificationBadge.style.display = 'none';
+            alert('All notifications marked as read');
+        });
+
+        // Close notification panel when clicking outside
+        document.addEventListener('click', function (e) {
+            if (!notificationBell.contains(e.target) && !notificationPanel.contains(e.target)) {
+                notificationPanel.classList.remove('active');
+            }
+        });
+
+        // Approval System
+        approveButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const statusCell = row.querySelector('.status');
+                statusCell.textContent = 'Approved';
+                statusCell.className = 'status status-approved';
+
+                // Remove action buttons
+                row.querySelector('td:last-child').innerHTML = '<span style="color: var(--success);"><i class="fas fa-check-circle"></i> Approved</span>';
+
+                // Show confirmation message
+                alert('Request has been approved successfully');
+            });
+        });
+
+        // Rejection System
+        rejectButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const statusCell = row.querySelector('.status');
+                statusCell.textContent = 'Rejected';
+                statusCell.className = 'status status-rejected';
+
+                // Remove action buttons
+                row.querySelector('td:last-child').innerHTML = '<span style="color: var(--danger);"><i class="fas fa-times-circle"></i> Rejected</span>';
+
+                // Show confirmation message
+                alert('Request has been rejected');
+            });
+        });
+
+        // Download Report Functionality
+        downloadReportButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const format = this.getAttribute('data-format');
+                const row = this.closest('tr');
+                const reportId = row.cells[0].textContent;
+                const reportType = row.cells[1].textContent;
+
+                // Show loading state
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+                this.disabled = true;
+
+                // Simulate download process
+                setTimeout(() => {
+                    // Create a blob with sample data
+                    let blob, filename;
+
+                    if (format === 'pdf') {
+                        // For PDF, we would use jsPDF in a real implementation
+                        // Here we just create a text file for demonstration
+                        const content = `Dhanalakshmi Srinivasan University Financial Report\n\nReport ID: ${reportId}\nType: ${reportType}\nGenerated on: ${new Date().toLocaleDateString()}\n\nThis is a sample financial report for demonstration purposes.`;
+                        blob = new Blob([content], { type: 'application/pdf' });
+                        filename = `${reportId}_${reportType.replace(/\s+/g, '_')}.pdf`;
+                    } else if (format === 'excel') {
+                        // For Excel, we would use SheetJS in a real implementation
+                        const content = `Dhanalakshmi Srinivasan University Financial Report\n\nReport ID,Type,Generated On\n${reportId},${reportType},${new Date().toLocaleDateString()}\n\nThis is a sample financial report for demonstration purposes.`;
+                        blob = new Blob([content], { type: 'application/vnd.ms-excel' });
+                        filename = `${reportId}_${reportType.replace(/\s+/g, '_')}.xlsx`;
+                    }
+
+                    // Create download link
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+
+                    // Clean up
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 100);
+
+                    // Restore button state
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+
+                    // Show success message
+                    alert(`Report downloaded successfully as ${format.toUpperCase()}`);
+                }, 1500);
+            });
+        });
+
+        // Generate Report Functionality
+        generateReportBtn.addEventListener('click', function () {
+            const reportType = document.getElementById('report-type').value;
+            const reportPeriod = document.getElementById('report-period').value;
+            const reportFormat = document.getElementById('report-format').value;
+
+            if (!reportType || !reportPeriod) {
+                alert('Please select report type and period');
+                return;
+            }
+
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            this.disabled = true;
+
+            // Simulate report generation
+            setTimeout(() => {
+                // Create a blob with sample data
+                let blob, filename;
+                const reportId = `FR-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+
+                if (reportFormat === 'pdf') {
+                    const content = `Dhanalakshmi Srinivasan University Financial Report\n\nReport ID: ${reportId}\nType: ${reportType}\nPeriod: ${reportPeriod}\nGenerated on: ${new Date().toLocaleDateString()}\n\nThis is a sample financial report for demonstration purposes.`;
+                    blob = new Blob([content], { type: 'application/pdf' });
+                    filename = `${reportId}_${reportType.replace(/\s+/g, '_')}.pdf`;
+                } else if (reportFormat === 'excel') {
+                    const content = `Dhanalakshmi Srinivasan University Financial Report\n\nReport ID,Type,Period,Generated On\n${reportId},${reportType},${reportPeriod},${new Date().toLocaleDateString()}\n\nThis is a sample financial report for demonstration purposes.`;
+                    blob = new Blob([content], { type: 'application/vnd.ms-excel' });
+                    filename = `${reportId}_${reportType.replace(/\s+/g, '_')}.xlsx`;
+                } else if (reportFormat === 'csv') {
+                    const content = `Report ID,Type,Period,Generated On\n${reportId},${reportType},${reportPeriod},${new Date().toLocaleDateString()}`;
+                    blob = new Blob([content], { type: 'text/csv' });
+                    filename = `${reportId}_${reportType.replace(/\s+/g, '_')}.csv`;
+                }
+
+                // Create download link
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert(`Report generated and downloaded successfully as ${reportFormat.toUpperCase()}`);
+            }, 2000);
+        });
+
+        // View Report Functionality
+        viewReportButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const reportId = row.cells[0].textContent;
+                const reportType = row.cells[1].textContent;
+
+                // In a real application, this would open a modal or new page with the report
+                // For now, we'll just show an alert
+                alert(`Viewing report: ${reportId} - ${reportType}\n\nThis would open a detailed view of the report in a real application.`);
+            });
+        });
+
+        // Download Department Expenses
+        downloadDeptExpensesBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+            this.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                // Create CSV content
+                const csvContent = "Department,Budget Allocated,Expenses,Remaining,Utilization %,Status\n" +
+                    "Computer Science,₹65,00,000,₹52,70,000,₹12,30,000,81.1%,On Track\n" +
+                    "Mechanical Engineering,₹58,00,000,₹47,20,000,₹10,80,000,81.4%,On Track\n" +
+                    "Physics,₹32,00,000,₹28,90,000,₹3,10,000,90.3%,Review Needed\n" +
+                    "Chemistry,₹35,00,000,₹26,40,000,₹8,60,000,75.4%,On Track\n" +
+                    "Business Administration,₹42,00,000,₹33,10,000,₹8,90,000,78.8%,On Track";
+
+                // Create blob and download
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'DSU_Department_Expenses.csv';
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert('Department expenses data exported successfully as CSV');
+            }, 1500);
+        });
+
+        // Download Approvals Data
+        downloadApprovalsBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+            this.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                // Create CSV content
+                const csvContent = "Request ID,Department,Requested By,Amount,Purpose,Submitted On,Status\n" +
+                    "REQ-2023-045,Computer Science,Dr. Sharma,₹2,50,000,Lab Equipment Upgrade,15 Oct 2023,Pending\n" +
+                    "REQ-2023-046,Mechanical,Prof. Kumar,₹1,75,000,Workshop Tools,16 Oct 2023,Pending\n" +
+                    "REQ-2023-047,Library,Dr. Patel,₹85,000,New Books Purchase,17 Oct 2023,Pending\n" +
+                    "REQ-2023-048,Administration,Mr. Joshi,₹3,20,000,Office Furniture,18 Oct 2023,Pending\n" +
+                    "REQ-2023-049,Physics,Dr. Gupta,₹1,20,000,Research Equipment,19 Oct 2023,Pending";
+
+                // Create blob and download
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'DSU_Approvals_Data.csv';
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert('Approvals data exported successfully as CSV');
+            }, 1500);
+        });
+
+        // Download Analytics Data
+        downloadAnalyticsBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+            this.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                // Create CSV content
+                const csvContent = "Metric,Current Year,Previous Year,% Change,Industry Average,Status\n" +
+                    "Student Enrollment,12458,11320,+10.1%,8.5%,Above Average\n" +
+                    "Fee Collection Rate,94.2%,92.7%,+1.6%,91.3%,Above Average\n" +
+                    "Operating Cost Ratio,68.4%,71.2%,-3.9%,72.1%,Efficient\n" +
+                    "Faculty-Student Ratio,1:18,1:20,+10.0%,1:22,Better\n" +
+                    "Infrastructure Spend,12.3%,10.8%,+13.9%,11.5%,Adequate";
+
+                // Create blob and download
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'DSU_Analytics_Data.csv';
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert('Analytics data exported successfully as CSV');
+            }, 1500);
+        });
+
+        // Download Salary Details
+        downloadSalaryDetailsBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+            this.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                // Create CSV content
+                const csvContent = "Department,Faculty Count,Staff Count,Total Salary,Avg. Faculty Salary,Avg. Staff Salary,Status\n" +
+                    "Computer Science,42,18,₹12.5 L,₹85,000,₹32,000,Paid\n" +
+                    "Mechanical Engineering,38,15,₹10.8 L,₹82,000,₹30,500,Paid\n" +
+                    "Physics,28,12,₹7.2 L,₹78,000,₹28,000,Paid\n" +
+                    "Chemistry,32,14,₹8.5 L,₹80,000,₹29,500,Paid\n" +
+                    "Business Administration,35,16,₹9.8 L,₹83,000,₹31,000,Pending";
+
+                // Create blob and download
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'DSU_Salary_Details.csv';
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert('Salary details exported successfully as CSV');
+            }, 1500);
+        });
+
+        // View Salary Details
+        viewSalaryButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const department = row.cells[0].textContent;
+                const facultyCount = row.cells[1].textContent;
+                const staffCount = row.cells[2].textContent;
+                const totalSalary = row.cells[3].textContent;
+
+                // In a real application, this would open a modal with detailed salary information
+                alert(`Viewing salary details for ${department}\n\nFaculty Count: ${facultyCount}\nStaff Count: ${staffCount}\nTotal Salary: ${totalSalary}\n\nThis would open a detailed view in a real application.`);
+            });
+        });
+
+        // Download Salary Slip
+        downloadSlipButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const department = row.cells[0].textContent;
+
+                // Show loading state
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+                this.disabled = true;
+
+                // Simulate slip generation
+                setTimeout(() => {
+                    // Create a sample salary slip
+                    const content = `Dhanalakshmi Srinivasan University\nSalary Slip for ${department}\n\nMonth: October 2023\nTotal Faculty: ${row.cells[1].textContent}\nTotal Staff: ${row.cells[2].textContent}\nTotal Salary: ${row.cells[3].textContent}\n\nGenerated on: ${new Date().toLocaleDateString()}`;
+
+                    // Create blob and download
+                    const blob = new Blob([content], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `DSU_Salary_Slip_${department.replace(/\s+/g, '_')}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+
+                    // Clean up
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 100);
+
+                    // Restore button state
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+
+                    // Show success message
+                    alert(`Salary slip for ${department} downloaded successfully`);
+                }, 1500);
+            });
+        });
+
+        // Generate Salary Report
+        generateSalaryReportBtn.addEventListener('click', function () {
+            const department = document.getElementById('salary-department').value;
+            const month = document.getElementById('salary-month').value;
+            const format = document.getElementById('salary-format').value;
+
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            this.disabled = true;
+
+            // Simulate report generation
+            setTimeout(() => {
+                // Create a sample salary report
+                let content, filename;
+
+                if (format === 'pdf') {
+                    content = `Dhanalakshmi Srinivasan University\nSalary Report\n\nDepartment: ${department || 'All Departments'}\nMonth: ${month}\nGenerated on: ${new Date().toLocaleDateString()}\n\nThis is a sample salary report for demonstration purposes.`;
+                    filename = `DSU_Salary_Report_${(department || 'All').replace(/\s+/g, '_')}_${month}.pdf`;
+                } else if (format === 'excel') {
+                    content = `Dhanalakshmi Srinivasan University Salary Report\n\nDepartment,Month,Generated On\n${department || 'All Departments'},${month},${new Date().toLocaleDateString()}\n\nThis is a sample salary report for demonstration purposes.`;
+                    filename = `DSU_Salary_Report_${(department || 'All').replace(/\s+/g, '_')}_${month}.xlsx`;
+                } else if (format === 'csv') {
+                    content = `Department,Month,Generated On\n${department || 'All Departments'},${month},${new Date().toLocaleDateString()}`;
+                    filename = `DSU_Salary_Report_${(department || 'All').replace(/\s+/g, '_')}_${month}.csv`;
+                }
+
+                // Create blob and download
+                const blob = new Blob([content], { type: format === 'pdf' ? 'application/pdf' : format === 'excel' ? 'application/vnd.ms-excel' : 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert(`Salary report generated and downloaded successfully as ${format.toUpperCase()}`);
+            }, 2000);
+        });
+
+        // Export All Data
+        exportAllDataBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+            this.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                // Create a comprehensive data file
+                const content = `Dhanalakshmi Srinivasan University Accounts & Finance Data Export\nGenerated on: ${new Date().toLocaleString()}\n\n` +
+                    `This file contains all financial data from the DSU dashboard.\n` +
+                    `For detailed reports, please use the specific export functions in each section.\n\n` +
+                    `Total Students: 12,458\n` +
+                    `Total Fees Collected: ₹4.82 Cr\n` +
+                    `Pending Fees: ₹62.5 L\n` +
+                    `Current Month Expenses: ₹1.24 Cr\n` +
+                    `Budget Utilization: 78.3%`;
+
+                // Create blob and download
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'DSU_Complete_Data_Export.txt';
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert('All data exported successfully');
+            }, 2000);
+        });
+
+        // Generate Backup
+        generateBackupBtn.addEventListener('click', function () {
+            alert('System backup generated successfully. Backup files are stored securely.');
+        });
+
+        // Clear Cache
+        clearCacheBtn.addEventListener('click', function () {
+            if (confirm('Are you sure you want to clear all cached data?')) {
+                alert('Cache cleared successfully. The dashboard will refresh.');
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            }
+        });
+
+        // Refresh Data
+        refreshDataBtn.addEventListener('click', function () {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            this.disabled = true;
+
+            // Simulate data refresh
+            setTimeout(() => {
+                // Restore button state
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message
+                alert('Data refreshed successfully. All information is now up to date.');
+            }, 1500);
+        });
+
+        // Initialize Charts
+        document.addEventListener('DOMContentLoaded', function () {
+            // Department Budget vs Expenses Chart
+            const deptBudgetCtx = document.getElementById('deptBudgetChart').getContext('2d');
+            new Chart(deptBudgetCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Computer Science', 'Mechanical', 'Physics', 'Chemistry', 'Business Admin'],
+                    datasets: [
+                        {
+                            label: 'Budget Allocated',
+                            data: [65, 58, 32, 35, 42],
+                            backgroundColor: '#0d2563',
+                            borderColor: '#0d2563',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Expenses',
+                            data: [52.7, 47.2, 28.9, 26.4, 33.1],
+                            backgroundColor: '#d4af37',
+                            borderColor: '#d4af37',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Amount (in Lakhs)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Expense Distribution Chart
+            const expenseDistributionCtx = document.getElementById('expenseDistributionChart').getContext('2d');
+            new Chart(expenseDistributionCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Salaries', 'Infrastructure', 'Equipment', 'Administrative', 'Other'],
+                    datasets: [{
+                        data: [45, 20, 15, 12, 8],
+                        backgroundColor: ['#0d2563', '#d4af37', '#28a745', '#17a2b8', '#6c757d'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Income vs Expense Trend Chart
+            const incomeExpenseTrendCtx = document.getElementById('incomeExpenseTrendChart').getContext('2d');
+            new Chart(incomeExpenseTrendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: [3.2, 3.5, 4.1, 3.8, 4.5, 4.8, 4.6, 4.9, 5.2],
+                            borderColor: '#0d2563',
+                            backgroundColor: 'rgba(13, 37, 99, 0.1)',
+                            borderWidth: 2,
+                            fill: true
+                        },
+                        {
+                            label: 'Expenses',
+                            data: [2.8, 2.9, 3.2, 3.1, 3.6, 3.9, 3.7, 3.8, 4.1],
+                            borderColor: '#d4af37',
+                            backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                            borderWidth: 2,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Amount (in Crores)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Fee Collection Chart
+            const feeCollectionCtx = document.getElementById('feeCollectionChart').getContext('2d');
+            new Chart(feeCollectionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Collected', 'Pending', 'Waived'],
+                    datasets: [{
+                        data: [82, 15, 3],
+                        backgroundColor: ['#28a745', '#ffc107', '#6c757d'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        });
+
+        // Animated counters for numbers
+        function animateValue(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                element.textContent = value.toLocaleString();
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Initialize animated counters when dashboard loads
+        setTimeout(() => {
+            const cards = document.querySelectorAll('.card-value');
+            cards.forEach(card => {
+                const text = card.textContent;
+                if (text.includes('₹')) {
+                    const value = parseFloat(text.replace(/[^0-9.]/g, ''));
+                    if (!isNaN(value)) {
+                        card.textContent = '';
+                        animateValue(card, 0, value, 2000);
+                    }
+                } else if (text.includes('%')) {
+                    const value = parseFloat(text.replace(/[^0-9.]/g, ''));
+                    if (!isNaN(value)) {
+                        card.textContent = '';
+                        animateValue(card, 0, value, 2000);
+                        card.textContent += '%';
+                    }
+                } else {
+                    const value = parseFloat(text.replace(/[^0-9]/g, ''));
+                    if (!isNaN(value)) {
+                        card.textContent = '';
+                        animateValue(card, 0, value, 2000);
+                    }
+                }
+            });
+        }, 500);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSU University - Administration Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #1a237e;
+            --medium-blue: #283593;
+            --light-blue: #5c6bc0;
+            --accent-yellow: #ffd600;
+            --light-yellow: #ffecb3;
+            --dark-text: #212121;
+            --light-text: #f5f5f5;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --kerala: #4caf50;
+            --andhra: #f44336;
+            --tamil: #2196f3;
+            --others: #ff9800;
+            --shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark-text);
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* Top Navigation */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, var(--primary-blue), var(--medium-blue));
+            color: var(--light-text);
+            padding: 15px 30px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            border: 2px solid var(--accent-yellow);
+            object-fit: cover;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .nav-controls {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid var(--accent-yellow);
+        }
+        
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: white;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.9rem;
+            margin-left: 15px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .logout-btn i {
+            margin-right: 5px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .header h2 {
+            color: var(--primary-blue);
+            font-weight: 600;
+            font-size: 24px;
+        }
+        
+        /* State Cards */
+        .state-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .state-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-top: 4px solid var(--primary-blue);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .state-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--accent-yellow);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+        }
+        
+        .state-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .state-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .state-card.kerala {
+            border-top-color: var(--kerala);
+        }
+        
+        .state-card.andhra {
+            border-top-color: var(--andhra);
+        }
+        
+        .state-card.tamil {
+            border-top-color: var(--tamil);
+        }
+        
+        .state-card.others {
+            border-top-color: var(--others);
+        }
+        
+        .state-card.active {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f9fbe7 100%);
+            box-shadow: 0 0 0 3px var(--light-blue), var(--shadow);
+        }
+        
+        .state-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 28px;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .state-card:hover .state-icon {
+            transform: rotate(10deg) scale(1.1);
+        }
+        
+        .state-icon.kerala {
+            background: linear-gradient(135deg, var(--kerala), #66bb6a);
+        }
+        
+        .state-icon.andhra {
+            background: linear-gradient(135deg, var(--andhra), #ef5350);
+        }
+        
+        .state-icon.tamil {
+            background: linear-gradient(135deg, var(--tamil), #42a5f5);
+        }
+        
+        .state-icon.others {
+            background: linear-gradient(135deg, var(--others), #ffb74d);
+        }
+        
+        .state-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-blue);
+        }
+        
+        .state-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+        
+        .state-percentage {
+            font-size: 14px;
+            color: #757575;
+        }
+        
+        /* State Details */
+        .state-details {
+            display: none;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .state-details.active {
+            display: block;
+        }
+        
+        .state-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .state-flag {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 32px;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .state-flag.kerala {
+            background: linear-gradient(135deg, var(--kerala), #66bb6a);
+        }
+        
+        .state-flag.andhra {
+            background: linear-gradient(135deg, var(--andhra), #ef5350);
+        }
+        
+        .state-flag.tamil {
+            background: linear-gradient(135deg, var(--tamil), #42a5f5);
+        }
+        
+        .state-flag.others {
+            background: linear-gradient(135deg, var(--others), #ffb74d);
+        }
+        
+        .state-info h3 {
+            font-size: 26px;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+        
+        .state-info p {
+            color: #757575;
+        }
+        
+        /* Schools Section */
+        .schools-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .schools-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .school-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .school-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .school-card.active {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f9fbe7 100%);
+            border-left-color: var(--accent-yellow);
+        }
+        
+        .school-name {
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+        
+        .school-count {
+            font-size: 14px;
+            color: #757575;
+        }
+        
+        /* Departments Section */
+        .departments-section {
+            margin-bottom: 25px;
+        }
+        
+        .departments-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        
+        .department-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .department-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .department-card.active {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f9fbe7 100%);
+            border-left-color: var(--accent-yellow);
+        }
+        
+        .department-name {
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+        
+        .department-count {
+            font-size: 14px;
+            color: #757575;
+        }
+        
+        /* Student Table */
+        .student-table-container {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .table-title {
+            font-size: 20px;
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        .export-options {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .export-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .export-btn:hover {
+            background: var(--medium-blue);
+            transform: translateY(-2px);
+        }
+        
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .student-table th {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--medium-blue);
+            background: rgba(41, 53, 147, 0.05);
+        }
+        
+        .student-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .student-table tr {
+            transition: all 0.2s;
+        }
+        
+        .student-table tr:hover {
+            background-color: #f9f9f9;
+            transform: scale(1.01);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status.paid {
+            background-color: #e8f5e9;
+            color: var(--kerala);
+        }
+        
+        .status.pending {
+            background-color: #fff3e0;
+            color: var(--others);
+        }
+        
+        .status.overdue {
+            background-color: #ffebee;
+            color: var(--andhra);
+        }
+        
+        .action-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            background: var(--medium-blue);
+            transform: translateY(-2px);
+        }
+        
+        /* Export Modal */
+        .export-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .export-modal.active {
+            display: flex;
+        }
+        
+        .export-content {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .export-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .export-title {
+            font-size: 20px;
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        .close-export {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #757575;
+        }
+        
+        .export-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .export-action {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .export-action:hover {
+            background: #f5f5f5;
+            transform: translateY(-2px);
+        }
+        
+        .export-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 18px;
+            color: white;
+        }
+        
+        .export-icon.print {
+            background: var(--primary-blue);
+        }
+        
+        .export-icon.pdf {
+            background: var(--andhra);
+        }
+        
+        .export-icon.whatsapp {
+            background: #25D366;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .state-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .state-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .top-nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .schools-container, .departments-container {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .export-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <div class="logo">
+                <img src="https://res.cloudinary.com/dgfh929jv/image/upload/v1757714838/ayya_logo_ad9i2j.jpg" alt="DSU Logo">
+                <h1>DSU University - Administration Dashboard</h1>
+            </div>
+            <div class="nav-controls">
+                <button class="nav-btn" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button class="nav-btn" id="exportBtn">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button class="nav-btn">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+            </div>
+            <div class="user-info">
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=283593&color=fff" alt="Admin User">
+                <div>
+                    <div>Admin User</div>
+                    <div style="font-size: 12px;">Administrator</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h2>Administration Dashboard - State-wise Analysis</h2>
+                <div style="color: #757575;">Last updated: Today, 10:45 AM</div>
+            </div>
+            
+            <!-- State Cards -->
+            <div class="state-cards">
+                <div class="state-card kerala active" data-state="kerala">
+                    <div class="state-icon kerala">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="state-name">Kerala</div>
+                    <div class="state-value">4,128</div>
+                    <div class="state-percentage">33.1% of total students</div>
+                </div>
+                
+                <div class="state-card andhra" data-state="andhra">
+                    <div class="state-icon andhra">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <div class="state-name">Andhra Pradesh</div>
+                    <div class="state-value">3,845</div>
+                    <div class="state-percentage">30.9% of total students</div>
+                </div>
+                
+                <div class="state-card tamil" data-state="tamil">
+                    <div class="state-icon tamil">
+                        <i class="fas fa-temple"></i>
+                    </div>
+                    <div class="state-name">Tamil Nadu</div>
+                    <div class="state-value">2,967</div>
+                    <div class="state-percentage">23.8% of total students</div>
+                </div>
+                
+                <div class="state-card others" data-state="others">
+                    <div class="state-icon others">
+                        <i class="fas fa-globe-asia"></i>
+                    </div>
+                    <div class="state-name">Other States</div>
+                    <div class="state-value">1,518</div>
+                    <div class="state-percentage">12.2% of total students</div>
+                </div>
+            </div>
+            
+            <!-- Kerala State Details -->
+            <div class="state-details active" id="kerala-details">
+                <div class="state-header">
+                    <div class="state-flag kerala">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="state-info">
+                        <h3>Kerala Students - Detailed Information</h3>
+                        <p>Total 4,128 students from Kerala | Fees Collected: ₹2.8 Cr | Pending: ₹42.5 L</p>
+                    </div>
+                </div>
+                
+                <!-- Schools Section -->
+                <div class="schools-section">
+                    <div class="section-title">Schools</div>
+                    <div class="schools-container">
+                        <div class="school-card active" data-school="engineering">
+                            <div class="school-name">Engineering</div>
+                            <div class="school-count">2,845 students</div>
+                        </div>
+                        <div class="school-card" data-school="agriculture">
+                            <div class="school-name">Agriculture</div>
+                            <div class="school-count">345 students</div>
+                        </div>
+                        <div class="school-card" data-school="pharmacy">
+                            <div class="school-name">Pharmacy</div>
+                            <div class="school-count">289 students</div>
+                        </div>
+                        <div class="school-card" data-school="allied">
+                            <div class="school-name">Allied Science</div>
+                            <div class="school-count">312 students</div>
+                        </div>
+                        <div class="school-card" data-school="physiotherapy">
+                            <div class="school-name">Physiotherapy</div>
+                            <div class="school-count">156 students</div>
+                        </div>
+                        <div class="school-card" data-school="nursing">
+                            <div class="school-name">Nursing</div>
+                            <div class="school-count">198 students</div>
+                        </div>
+                        <div class="school-card" data-school="medicine">
+                            <div class="school-name">Medicine</div>
+                            <div class="school-count">245 students</div>
+                        </div>
+                        <div class="school-card" data-school="law">
+                            <div class="school-name">Law</div>
+                            <div class="school-count">178 students</div>
+                        </div>
+                        <div class="school-card" data-school="management">
+                            <div class="school-name">Management</div>
+                            <div class="school-count">560 students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Departments Section -->
+                <div class="departments-section">
+                    <div class="section-title">Engineering Departments</div>
+                    <div class="departments-container">
+                        <div class="department-card active" data-dept="computer">
+                            <div class="department-name">Computer Science</div>
+                            <div class="department-count">1,245 students</div>
+                        </div>
+                        <div class="department-card" data-dept="electronics">
+                            <div class="department-name">Electronics</div>
+                            <div class="department-count">892 students</div>
+                        </div>
+                        <div class="department-card" data-dept="mechanical">
+                            <div class="department-name">Mechanical</div>
+                            <div class="department-count">756 students</div>
+                        </div>
+                        <div class="department-card" data-dept="civil">
+                            <div class="department-name">Civil</div>
+                            <div class="department-count">543 students</div>
+                        </div>
+                        <div class="department-card" data-dept="electrical">
+                            <div class="department-name">Electrical</div>
+                            <div class="department-count">432 students</div>
+                        </div>
+                        <div class="department-card" data-dept="biotech">
+                            <div class="department-name">Biotechnology</div>
+                            <div class="department-count">298 students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Student Table -->
+                <div class="student-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Computer Science Students from Kerala</div>
+                        <div class="export-options">
+                            <button class="export-btn" id="tableExportBtn">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Year</th>
+                                <th>CGPA</th>
+                                <th>Fee Status</th>
+                                <th>Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>KL2023001</td>
+                                <td>Arun Kumar</td>
+                                <td>3rd Year</td>
+                                <td>9.8</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>arun.k@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KL2023056</td>
+                                <td>Priya Nair</td>
+                                <td>2nd Year</td>
+                                <td>9.7</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>priya.n@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KL2023123</td>
+                                <td>Rahul Pillai</td>
+                                <td>4th Year</td>
+                                <td>9.6</td>
+                                <td><span class="status pending">Pending</span></td>
+                                <td>rahul.p@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KL2023289</td>
+                                <td>Meera Menon</td>
+                                <td>1st Year</td>
+                                <td>9.5</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>meera.m@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KL2023345</td>
+                                <td>Sanjay Das</td>
+                                <td>3rd Year</td>
+                                <td>9.4</td>
+                                <td><span class="status overdue">Overdue</span></td>
+                                <td>sanjay.d@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Andhra Pradesh State Details -->
+            <div class="state-details" id="andhra-details">
+                <div class="state-header">
+                    <div class="state-flag andhra">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <div class="state-info">
+                        <h3>Andhra Pradesh Students - Detailed Information</h3>
+                        <p>Total 3,845 students from Andhra Pradesh | Fees Collected: ₹2.6 Cr | Pending: ₹38.2 L</p>
+                    </div>
+                </div>
+                
+                <!-- Schools Section -->
+                <div class="schools-section">
+                    <div class="section-title">Schools</div>
+                    <div class="schools-container">
+                        <div class="school-card active" data-school="engineering">
+                            <div class="school-name">Engineering</div>
+                            <div class="school-count">2,125 students</div>
+                        </div>
+                        <div class="school-card" data-school="agriculture">
+                            <div class="school-name">Agriculture</div>
+                            <div class="school-count">485 students</div>
+                        </div>
+                        <div class="school-card" data-school="pharmacy">
+                            <div class="school-name">Pharmacy</div>
+                            <div class="school-count">345 students</div>
+                        </div>
+                        <div class="school-card" data-school="allied">
+                            <div class="school-name">Allied Science</div>
+                            <div class="school-count">298 students</div>
+                        </div>
+                        <div class="school-card" data-school="physiotherapy">
+                            <div class="school-name">Physiotherapy</div>
+                            <div class="school-count">187 students</div>
+                        </div>
+                        <div class="school-card" data-school="nursing">
+                            <div class="school-name">Nursing</div>
+                            <div class="school-count">245 students</div>
+                        </div>
+                        <div class="school-card" data-school="medicine">
+                            <div class="school-name">Medicine</div>
+                            <div class="school-count">312 students</div>
+                        </div>
+                        <div class="school-card" data-school="law">
+                            <div class="school-name">Law</div>
+                            <div class="school-count">198 students</div>
+                        </div>
+                        <div class="school-card" data-school="management">
+                            <div class="school-name">Management</div>
+                            <div class="school-count">650 students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Departments Section -->
+                <div class="departments-section">
+                    <div class="section-title">Engineering Departments</div>
+                    <div class="departments-container">
+                        <div class="department-card active" data-dept="computer">
+                            <div class="department-name">Computer Science</div>
+                            <div class="department-count">945 students</div>
+                        </div>
+                        <div class="department-card" data-dept="electronics">
+                            <div class="department-name">Electronics</div>
+                            <div class="department-count">645 students</div>
+                        </div>
+                        <div class="department-card" data-dept="mechanical">
+                            <div class="department-name">Mechanical</div>
+                            <div class="department-count">532 students</div>
+                        </div>
+                        <div class="department-card" data-dept="civil">
+                            <div class="department-name">Civil</div>
+                            <div class="department-count">398 students</div>
+                        </div>
+                        <div class="department-card" data-dept="electrical">
+                            <div class="department-name">Electrical</div>
+                            <div class="department-count">345 students</div>
+                        </div>
+                        <div class="department-card" data-dept="biotech">
+                            <div class="department-name">Biotechnology</div>
+                            <div class="department-count">260 students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Student Table -->
+                <div class="student-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Computer Science Students from Andhra Pradesh</div>
+                        <div class="export-options">
+                            <button class="export-btn" id="tableExportBtn">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Year</th>
+                                <th>CGPA</th>
+                                <th>Fee Status</th>
+                                <th>Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>AP2023001</td>
+                                <td>Suresh Reddy</td>
+                                <td>3rd Year</td>
+                                <td>9.7</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>suresh.r@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AP2023056</td>
+                                <td>Lakshmi Priya</td>
+                                <td>2nd Year</td>
+                                <td>9.6</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>lakshmi.p@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AP2023123</td>
+                                <td>Ravi Kumar</td>
+                                <td>4th Year</td>
+                                <td>9.5</td>
+                                <td><span class="status pending">Pending</span></td>
+                                <td>ravi.k@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AP2023289</td>
+                                <td>Anjali Sharma</td>
+                                <td>1st Year</td>
+                                <td>9.4</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>anjali.s@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AP2023345</td>
+                                <td>Kiran Babu</td>
+                                <td>3rd Year</td>
+                                <td>9.3</td>
+                                <td><span class="status overdue">Overdue</span></td>
+                                <td>kiran.b@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Tamil Nadu State Details -->
+            <div class="state-details" id="tamil-details">
+                <div class="state-header">
+                    <div class="state-flag tamil">
+                        <i class="fas fa-temple"></i>
+                    </div>
+                    <div class="state-info">
+                        <h3>Tamil Nadu Students - Detailed Information</h3>
+                        <p>Total 2,967 students from Tamil Nadu | Fees Collected: ₹2.1 Cr | Pending: ₹31.5 L</p>
+                    </div>
+                </div>
+                
+                <!-- Schools Section -->
+                <div class="schools-section">
+                    <div class="section-title">Schools</div>
+                    <div class="schools-container">
+                        <div class="school-card active" data-school="engineering">
+                            <div class="school-name">Engineering</div>
+                            <div class="school-count">1,845 students</div>
+                        </div>
+                        <div class="school-card" data-school="agriculture">
+                            <div class="school-name">Agriculture</div>
+                            <div class="school-count">298 students</div>
+                        </div>
+                        <div class="school-card" data-school="pharmacy">
+                            <div class="school-name">Pharmacy</div>
+                            <div class="school-count">245 students</div>
+                        </div>
+                        <div class="school-card" data-school="allied">
+                            <div class="school-name">Allied Science</div>
+                            <div class="school-count">312 students</div>
+                        </div>
+                        <div class="school-card" data-school="physiotherapy">
+                            <div class="school-name">Physiotherapy</div>
+                            <div class="school-count">187 students</div>
+                        </div>
+                        <div class="school-card" data-school="nursing">
+                            <div class="school-name">Nursing</div>
+                            <div class="school-count">198 students</div>
+                        </div>
+                        <div class="school-card" data-school="medicine">
+                            <div class="school-name">Medicine</div>
+                            <div class="school-count">245 students</div>
+                        </div>
+                        <div class="school-card" data-school="law">
+                            <div class="school-name">Law</div>
+                            <div class="school-count">178 students</div>
+                        </div>
+                        <div class="school-card" data-school="management">
+                            <div class="school-name">Management</div>
+                            <div class="school-count">459 students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Departments Section -->
+                <div class="departments-section">
+                    <div class="section-title">Engineering Departments</div>
+                    <div class="departments-container">
+                        <div class="department-card active" data-dept="computer">
+                            <div class="department-name">Computer Science</div>
+                            <div class="department-count">845 students</div>
+                        </div>
+                        <div class="department-card" data-dept="electronics">
+                            <div class="department-name">Electronics</div>
+                            <div class="department-count">598 students</div>
+                        </div>
+                        <div class="department-card" data-dept="mechanical">
+                            <div class="department-name">Mechanical</div>
+                            <div class="department-count">432 students</div>
+                        </div>
+                        <div class="department-card" data-dept="civil">
+                            <div class="department-name">Civil</div>
+                            <div class="department-count">345 students</div>
+                        </div>
+                        <div class="department-card" data-dept="electrical">
+                            <div class="department-name">Electrical</div>
+                            <div class="department-count">298 students</div>
+                        </div>
+                        <div class="department-card" data-dept="biotech">
+                            <div class="department-name">Biotechnology</div>
+                            <div class="department-count">227 students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Student Table -->
+                <div class="student-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Computer Science Students from Tamil Nadu</div>
+                        <div class="export-options">
+                            <button class="export-btn" id="tableExportBtn">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Year</th>
+                                <th>CGPA</th>
+                                <th>Fee Status</th>
+                                <th>Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>TN2023001</td>
+                                <td>Rajesh Kumar</td>
+                                <td>3rd Year</td>
+                                <td>9.6</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>rajesh.k@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>TN2023056</td>
+                                <td>Divya S</td>
+                                <td>2nd Year</td>
+                                <td>9.5</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>divya.s@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>TN2023123</td>
+                                <td>Arun Prasad</td>
+                                <td>4th Year</td>
+                                <td>9.4</td>
+                                <td><span class="status pending">Pending</span></td>
+                                <td>arun.p@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>TN2023289</td>
+                                <td>Priya Lakshmi</td>
+                                <td>1st Year</td>
+                                <td>9.3</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>priya.l@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>TN2023345</td>
+                                <td>Senthil Kumar</td>
+                                <td>3rd Year</td>
+                                <td>9.2</td>
+                                <td><span class="status overdue">Overdue</span></td>
+                                <td>senthil.k@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Other States Details -->
+            <div class="state-details" id="others-details">
+                <div class="state-header">
+                    <div class="state-flag others">
+                        <i class="fas fa-globe-asia"></i>
+                    </div>
+                    <div class="state-info">
+                        <h3>Other States Students - Detailed Information</h3>
+                        <p>Total 1,518 students from Other States | Fees Collected: ₹1.2 Cr | Pending: ₹18.7 L</p>
+                    </div>
+                </div>
+                
+                <!-- Schools Section -->
+                <div class="schools-section">
+                    <div class="section-title">Schools</div>
+                    <div class="schools-container">
+                        <div class="school-card active" data-school="engineering">
+                            <div class="school-name">Engineering</div>
+                            <div class="school-count">845 students</div>
+                        </div>
+                        <div class="school-card" data-school="agriculture">
+                            <div class="school-name">Agriculture</div>
+                            <div class="school-count">198 students</div>
+                        </div>
+                        <div class="school-card" data-school="pharmacy">
+                            <div class="school-name">Pharmacy</div>
+                            <div class="school-count">145 students</div>
+                        </div>
+                        <div class="school-card" data-school="allied">
+                            <div class="school-name">Allied Science</div>
+                            <div class="school-count">187 students</div>
+                        </div>
+                        <div class="school-card" data-school="physiotherapy">
+                            <div class="school-name">Physiotherapy</div>
+                            <div class="school-count">98 students</div>
+                        </div>
+                        <div class="school-card" data-school="nursing">
+                            <div class="school-name">Nursing</div>
+                            <div class="school-count">112 students</div>
+                        </div>
+                        <div class="school-card" data-school="medicine">
+                            <div class="school-name">Medicine</div>
+                            <div class="school-count">145 students</div>
+                        </div>
+                        <div class="school-card" data-school="law">
+                            <div class="school-name">Law</div>
+                            <div class="school-count">98 students</div>
+                        </div>
+                        <div class="school-card" data-school="management">
+                            <div class="school-name">Management</div>
+                            <div class="school-count">345 students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Departments Section -->
+                <div class="departments-section">
+                    <div class="section-title">Engineering Departments</div>
+                    <div class="departments-container">
+                        <div class="department-card active" data-dept="computer">
+                            <div class="department-name">Computer Science</div>
+                            <div class="department-count">445 students</div>
+                        </div>
+                        <div class="department-card" data-dept="electronics">
+                            <div class="department-name">Electronics</div>
+                            <div class="department-count">298 students</div>
+                        </div>
+                        <div class="department-card" data-dept="mechanical">
+                            <div class="department-name">Mechanical</div>
+                            <div class="department-count">245 students</div>
+                        </div>
+                        <div class="department-card" data-dept="civil">
+                            <div class="department-name">Civil</div>
+                            <div class="department-count">198 students</div>
+                        </div>
+                        <div class="department-card" data-dept="electrical">
+                            <div class="department-name">Electrical</div>
+                            <div class="department-count">187 students</div>
+                        </div>
+                        <div class="department-card" data-dept="biotech">
+                            <div class="department-name">Biotechnology</div>
+                            <div class="department-count">145 students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Student Table -->
+                <div class="student-table-container">
+                    <div class="table-header">
+                        <div class="table-title">Computer Science Students from Other States</div>
+                        <div class="export-options">
+                            <button class="export-btn" id="tableExportBtn">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Year</th>
+                                <th>CGPA</th>
+                                <th>Fee Status</th>
+                                <th>Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>OS2023001</td>
+                                <td>Vikram Singh</td>
+                                <td>3rd Year</td>
+                                <td>9.5</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>vikram.s@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>OS2023056</td>
+                                <td>Neha Sharma</td>
+                                <td>2nd Year</td>
+                                <td>9.4</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>neha.s@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>OS2023123</td>
+                                <td>Rohit Verma</td>
+                                <td>4th Year</td>
+                                <td>9.3</td>
+                                <td><span class="status pending">Pending</span></td>
+                                <td>rohit.v@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>OS2023289</td>
+                                <td>Anita Desai</td>
+                                <td>1st Year</td>
+                                <td>9.2</td>
+                                <td><span class="status paid">Paid</span></td>
+                                <td>anita.d@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>OS2023345</td>
+                                <td>Prakash Joshi</td>
+                                <td>3rd Year</td>
+                                <td>9.1</td>
+                                <td><span class="status overdue">Overdue</span></td>
+                                <td>prakash.j@example.com</td>
+                                <td>
+                                    <button class="action-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="export-modal" id="exportModal">
+        <div class="export-content">
+            <div class="export-header">
+                <div class="export-title">Export Data</div>
+                <button class="close-export" id="closeExport">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="export-actions">
+                <div class="export-action" id="printExport">
+                    <div class="export-icon print">
+                        <i class="fas fa-print"></i>
+                    </div>
+                    <div>
+                        <div>Print</div>
+                        <div style="font-size: 14px; color: #757575;">Print the current data</div>
+                    </div>
+                </div>
+                <div class="export-action" id="pdfExport">
+                    <div class="export-icon pdf">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <div>Download PDF</div>
+                        <div style="font-size: 14px; color: #757575;">Download as PDF file</div>
+                    </div>
+                </div>
+                <div class="export-action" id="whatsappExport">
+                    <div class="export-icon whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <div>Share via WhatsApp</div>
+                        <div style="font-size: 14px; color: #757575;">Share data via WhatsApp</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // State Card Click Handler
+            const stateCards = document.querySelectorAll('.state-card');
+            const stateDetails = document.querySelectorAll('.state-details');
+            
+            stateCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const state = this.getAttribute('data-state');
+                    
+                    // Remove active class from all cards and details
+                    stateCards.forEach(c => c.classList.remove('active'));
+                    stateDetails.forEach(d => d.classList.remove('active'));
+                    
+                    // Add active class to clicked card and corresponding details
+                    this.classList.add('active');
+                    document.getElementById(`${state}-details`).classList.add('active');
+                });
+            });
+            
+            // School Card Click Handler
+            const schoolCards = document.querySelectorAll('.school-card');
+            
+            schoolCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const school = this.getAttribute('data-school');
+                    
+                    // Remove active class from all school cards
+                    schoolCards.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked school card
+                    this.classList.add('active');
+                    
+                    // Update departments section title
+                    document.querySelector('.departments-section .section-title').textContent = 
+                       ` ${this.querySelector('.school-name').textContent} Departments`;
+                    
+                    // Update departments based on selected school
+                    updateDepartments(school);
+                });
+            });
+            
+            // Function to update departments based on selected school
+            function updateDepartments(school) {
+                const departmentsContainer = document.querySelector('.departments-container');
+                const studentTableContainer = document.querySelector('.student-table-container');
+                
+                // Sample departments for different schools
+                const departments = {
+                    engineering: [
+                        { name: 'Computer Science', count: '1,245 students' },
+                        { name: 'Electronics', count: '892 students' },
+                        { name: 'Mechanical', count: '756 students' },
+                        { name: 'Civil', count: '543 students' },
+                        { name: 'Electrical', count: '432 students' },
+                        { name: 'Biotechnology', count: '298 students' }
+                    ],
+                    agriculture: [
+                        { name: 'Agronomy', count: '145 students' },
+                        { name: 'Horticulture', count: '98 students' },
+                        { name: 'Soil Science', count: '76 students' },
+                        { name: 'Plant Pathology', count: '54 students' }
+                    ],
+                    pharmacy: [
+                        { name: 'Pharmaceutics', count: '125 students' },
+                        { name: 'Pharmacology', count: '98 students' },
+                        { name: 'Pharmaceutical Chemistry', count: '76 students' },
+                        { name: 'Pharmacognosy', count: '54 students' }
+                    ],
+                    allied: [
+                        { name: 'Biochemistry', count: '112 students' },
+                        { name: 'Microbiology', count: '98 students' },
+                        { name: 'Biotechnology', count: '76 students' },
+                        { name: 'Nutrition', count: '54 students' }
+                    ],
+                    physiotherapy: [
+                        { name: 'Musculoskeletal', count: '78 students' },
+                        { name: 'Neurology', count: '54 students' },
+                        { name: 'Cardiopulmonary', count: '42 students' },
+                        { name: 'Sports', count: '36 students' }
+                    ],
+                    nursing: [
+                        { name: 'Medical-Surgical', count: '78 students' },
+                        { name: 'Pediatric', count: '54 students' },
+                        { name: 'Psychiatric', count: '42 students' },
+                        { name: 'Community Health', count: '36 students' }
+                    ],
+                    medicine: [
+                        { name: 'General Medicine', count: '98 students' },
+                        { name: 'Pediatrics', count: '76 students' },
+                        { name: 'Surgery', count: '54 students' },
+                        { name: 'Obstetrics & Gynecology', count: '42 students' }
+                    ],
+                    law: [
+                        { name: 'Constitutional Law', count: '65 students' },
+                        { name: 'Criminal Law', count: '54 students' },
+                        { name: 'Corporate Law', count: '42 students' },
+                        { name: 'International Law', count: '36 students' }
+                    ],
+                    management: [
+                        { name: 'Finance', count: '198 students' },
+                        { name: 'Marketing', count: '165 students' },
+                        { name: 'Human Resources', count: '142 students' },
+                        { name: 'Operations', count: '126 students' }
+                    ]
+                };
+                
+                // Clear existing departments
+                departmentsContainer.innerHTML = '';
+                
+                // Add new departments
+                if (departments[school]) {
+                    departments[school].forEach((dept, index) => {
+                        const deptCard = document.createElement('div');
+                        deptCard.className = `department-card ${index === 0 ? 'active' : ''}`;
+                        deptCard.setAttribute('data-dept', dept.name.toLowerCase().replace(' ', '-'));
+                        deptCard.innerHTML = `
+                            <div class="department-name">${dept.name}</div>
+                            <div class="department-count">${dept.count}</div>
+                        `;
+                        departmentsContainer.appendChild(deptCard);
+                    });
+                    
+                    // Show student table
+                    studentTableContainer.style.display = 'block';
+                    
+                    // Reattach event listeners to department cards
+                    attachDepartmentListeners();
+                    
+                    // Trigger click on first department
+                    if (departments[school].length > 0) {
+                        updateStudentTable(school, departments[school][0].name.toLowerCase().replace(' ', '-'));
+                    }
+                } else {
+                    // Hide student table if no departments
+                    studentTableContainer.style.display = 'none';
+                }
+            }
+            
+            // Function to attach event listeners to department cards
+            function attachDepartmentListeners() {
+                const departmentCards = document.querySelectorAll('.department-card');
+                
+                departmentCards.forEach(card => {
+                    card.addEventListener('click', function() {
+                        const dept = this.getAttribute('data-dept');
+                        const school = document.querySelector('.school-card.active').getAttribute('data-school');
+                        
+                        // Remove active class from all department cards
+                        departmentCards.forEach(c => c.classList.remove('active'));
+                        
+                        // Add active class to clicked department card
+                        this.classList.add('active');
+                        
+                        // Update student table
+                        updateStudentTable(school, dept);
+                    });
+                });
+            }
+            
+            // Function to update student table based on selected school and department
+            function updateStudentTable(school, dept) {
+                // Update student table title
+                const stateName = document.querySelector('.state-card.active .state-name').textContent;
+                const schoolName = document.querySelector('.school-card.active .school-name').textContent;
+                const deptName = document.querySelector('.department-card.active .department-name').textContent;
+                document.querySelector('.table-title').textContent = 
+                    `${deptName} Students from ${stateName}`;
+                
+                // Sample data for different schools and departments
+                const sampleData = {
+                    engineering: {
+                        'computer-science': [
+                            { id: 'KL2023001', name: 'Arun Kumar', year: '3rd Year', cgpa: '9.8', fee: 'paid', contact: 'arun.k@example.com' },
+                            { id: 'KL2023056', name: 'Priya Nair', year: '2nd Year', cgpa: '9.7', fee: 'paid', contact: 'priya.n@example.com' },
+                            { id: 'KL2023123', name: 'Rahul Pillai', year: '4th Year', cgpa: '9.6', fee: 'pending', contact: 'rahul.p@example.com' }
+                        ],
+                        'electronics': [
+                            { id: 'KL2023150', name: 'Sneha S', year: '3rd Year', cgpa: '9.5', fee: 'paid', contact: 'sneha.s@example.com' },
+                            { id: 'KL2023185', name: 'Vikram R', year: '2nd Year', cgpa: '9.4', fee: 'overdue', contact: 'vikram.r@example.com' }
+                        ],
+                        'mechanical': [
+                            { id: 'KL2023220', name: 'Deepak M', year: '4th Year', cgpa: '9.3', fee: 'paid', contact: 'deepak.m@example.com' },
+                            { id: 'KL2023255', name: 'Anjali P', year: '1st Year', cgpa: '9.2', fee: 'pending', contact: 'anjali.p@example.com' }
+                        ]
+                    },
+                    agriculture: {
+                        'agronomy': [
+                            { id: 'AG2023001', name: 'Rajesh Nair', year: '3rd Year', cgpa: '9.2', fee: 'paid', contact: 'rajesh.n@example.com' },
+                            { id: 'AG2023056', name: 'Lakshmi S', year: '2nd Year', cgpa: '9.1', fee: 'paid', contact: 'lakshmi.s@example.com' }
+                        ],
+                        'horticulture': [
+                            { id: 'AG2023150', name: 'Priya Menon', year: '3rd Year', cgpa: '9.0', fee: 'pending', contact: 'priya.m@example.com' },
+                            { id: 'AG2023185', name: 'Suresh K', year: '2nd Year', cgpa: '8.9', fee: 'paid', contact: 'suresh.k@example.com' }
+                        ]
+                    },
+                    pharmacy: {
+                        'pharmaceutics': [
+                            { id: 'PH2023001', name: 'Anil Kumar', year: '3rd Year', cgpa: '9.4', fee: 'paid', contact: 'anil.k@example.com' },
+                            { id: 'PH2023056', name: 'Divya R', year: '2nd Year', cgpa: '9.3', fee: 'paid', contact: 'divya.r@example.com' }
+                        ],
+                        'pharmacology': [
+                            { id: 'PH2023150', name: 'Rahul S', year: '3rd Year', cgpa: '9.2', fee: 'pending', contact: 'rahul.s@example.com' },
+                            { id: 'PH2023185', name: 'Meera K', year: '2nd Year', cgpa: '9.1', fee: 'paid', contact: 'meera.k@example.com' }
+                        ]
+                    }
+                    // Add more sample data for other schools as needed
+                };
+                
+                const tableBody = document.querySelector('.student-table tbody');
+                const data = (sampleData[school] && sampleData[school][dept]) || [
+                    { id: 'ST2023001', name: 'Sample Student', year: '3rd Year', cgpa: '9.0', fee: 'paid', contact: 'student@example.com' },
+                    { id: 'ST2023056', name: 'Another Student', year: '2nd Year', cgpa: '8.9', fee: 'pending', contact: 'another@example.com' }
+                ];
+                
+                // Clear existing rows
+                tableBody.innerHTML = '';
+                
+                // Add new rows
+                data.forEach(student => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${student.id}</td>
+                        <td>${student.name}</td>
+                        <td>${student.year}</td>
+                        <td>${student.cgpa}</td>
+                        <td><span class="status ${student.fee}">${student.fee.charAt(0).toUpperCase() + student.fee.slice(1)}</span></td>
+                        <td>${student.contact}</td>
+                        <td>
+                            <button class="action-btn">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            // Initialize department listeners
+            attachDepartmentListeners();
+            
+            // Export functionality
+            const exportBtn = document.getElementById('exportBtn');
+            const tableExportBtn = document.getElementById('tableExportBtn');
+            const exportModal = document.getElementById('exportModal');
+            const closeExport = document.getElementById('closeExport');
+            const printExport = document.getElementById('printExport');
+            const pdfExport = document.getElementById('pdfExport');
+            const whatsappExport = document.getElementById('whatsappExport');
+            
+            // Show export modal
+            exportBtn.addEventListener('click', function() {
+                exportModal.classList.add('active');
+            });
+            
+            tableExportBtn.addEventListener('click', function() {
+                exportModal.classList.add('active');
+            });
+            
+            // Close export modal
+            closeExport.addEventListener('click', function() {
+                exportModal.classList.remove('active');
+            });
+            
+            // Print functionality
+            printExport.addEventListener('click', function() {
+                window.print();
+                exportModal.classList.remove('active');
+            });
+            
+            // PDF functionality
+            pdfExport.addEventListener('click', function() {
+                const element = document.querySelector('.student-table-container');
+                const opt = {
+                    margin: 10,
+                    filename: 'student-data.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                
+                html2pdf().set(opt).from(element).save();
+                exportModal.classList.remove('active');
+            });
+            
+            // WhatsApp functionality
+            whatsappExport.addEventListener('click', function() {
+                const state = document.querySelector('.state-card.active .state-name').textContent;
+                const department = document.querySelector('.department-card.active .department-name').textContent;
+                const text = `Student data for ${department} from ${state} - DSU University`;
+                const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+                window.open(url, '_blank');
+                exportModal.classList.remove('active');
+            });
+            
+            // Logout functionality
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.addEventListener('click', function() {
+                if(confirm('Are you sure you want to logout?')) {
+                    alert('Logged out successfully! Redirecting to login page...');
+                    window.location.href = 'index.html';
+                }
+            });
+            
+            // Refresh functionality
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.addEventListener('click', function() {
+                alert('Data refreshed successfully!');
+            });
+        });
+    </script>
+</body>
+</html>
